@@ -10,7 +10,7 @@ You give the published number, the cells it comes from and the calculation. The 
 ## Quick start
 
 ```bash
-pip install git+https://github.com/FLORN-AI/check-paper-numbers
+pip install check-paper-numbers
 check-paper-numbers --example
 ```
 
@@ -93,4 +93,4 @@ The second command compares the Python package with the browser version and with
 
 [FLORN AI](https://florn.ai/?utm_source=github). FLORN can also [check a claim in a PDF report against its spreadsheet](https://florn.ai/use-cases/check-a-paper-before-submission?utm_source=github) and keep a record of the evidence. This tool is separate and simpler. It does not contain FLORN and does not deliver its verdicts. Our guide explains the method by hand: [how to check a PDF against an Excel workbook](https://florn.ai/guides/verify-paper-spreadsheet?utm_source=github).
 
-Found a wrong answer? Please open an issue with the published number, the cells and the values. Code under the [MIT License](LICENSE).
+Found a wrong answer? Please open an issue with the published number, the cells and the values. Code under the [MIT License](https://github.com/FLORN-AI/check-paper-numbers/blob/main/LICENSE).
