@@ -17,6 +17,7 @@ tags:
 
 Do the numbers in a research paper match the Excel workbook or CSV behind them? Give the published number and its cells. The page recomputes the value, applies the printed rounding and answers match, no match or cannot check. No account, and the file stays in your browser.
 
+- Same tool on florn.ai: [English](https://florn.ai/tools/check-paper-numbers?utm_source=huggingface), [French](https://florn.ai/fr/outils/verifier-les-chiffres-d-un-article?utm_source=huggingface)
 - Command line and code: [github.com/FLORN-AI/check-paper-numbers](https://github.com/FLORN-AI/check-paper-numbers)
 - Method by hand: [how to check a PDF against an Excel workbook](https://florn.ai/guides/verify-paper-spreadsheet?utm_source=huggingface)
 

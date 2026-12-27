@@ -4,7 +4,7 @@
 
 You give the published number, the cells it comes from and the calculation. The tool recomputes the value, applies the rounding printed in the paper and answers `match`, `no match` or `cannot check`. It is free, runs on your computer and needs no account.
 
-- **In the browser, nothing to install:** [open the Hugging Face Space](https://huggingface.co/spaces/FLORNAI/check-paper-numbers), in English or French. The file stays in your browser.
+- **In the browser, nothing to install:** open the tool on florn.ai, in [English](https://florn.ai/tools/check-paper-numbers?utm_source=github) or [French](https://florn.ai/fr/outils/verifier-les-chiffres-d-un-article?utm_source=github), or on [Hugging Face](https://huggingface.co/spaces/FLORNAI/check-paper-numbers). The file stays in your browser.
 - **On the command line:** below.
 
 ## Quick start
