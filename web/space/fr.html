@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n61UmjJZM6R4iBQXa5Te15z6daidD3Co5zOY4XguSek='; style-src 'sha256-QkR0pohHpEEADch9WuPErWpcIsVDVBp4xynAqohC34w='; base-uri 'none'; form-action 'none'">
+<title>Vérifier les chiffres d’un article avec Excel | FLORN AI</title>
+<meta name="description" content="Recalculez les chiffres d’un article à partir de son fichier Excel ou CSV. Gratuit, sans compte, et le fichier reste dans votre navigateur.">
+<base target="_blank">
+<style>:root{color-scheme:light;--ink:#173126;--green:#254d39;--deep:#0c2119;--paper:#f8f8f0;--card:#fff;--line:#c9d3c7;--soft:#e7eee0;--ok:#17603d;--okbg:#e1f0e2;--bad:#9a2a1c;--badbg:#fae6e0;--wait:#6a5410;--waitbg:#f6edcf}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.6 Arial,Helvetica,sans-serif}
+.wrap{width:min(92%,70rem);margin-inline:auto}a{color:var(--green);text-underline-offset:.18em}
+:is(a,button,input,select,textarea,summary,.grid):focus-visible{outline:3px solid #62884b;outline-offset:2px}
+header{background:var(--deep);color:#f7f8f0;padding:1rem 0 clamp(2rem,5vw,3.2rem)}header a{color:#dceac8}
+.top{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;align-items:center;margin-bottom:clamp(1.6rem,4vw,2.8rem)}.top b{font:400 1.35rem Georgia,serif;margin-right:auto}.top b a{text-decoration:none}
+h1{font:400 clamp(2rem,4.6vw,3.5rem)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.03em;margin:0 0 .8rem;max-width:20ch;color:#dceac8;text-wrap:balance}
+header p{max-width:60ch;margin:0;font-size:1.1rem}h2{font:400 1.6rem/1.2 Georgia,serif;margin:0 0 .6rem;letter-spacing:-.02em}h3{font:600 1.02rem/1.4 Arial,sans-serif;margin:1.3rem 0 .3rem}
+main{padding:1.8rem 0 3rem}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,2.4vw,1.6rem);margin-bottom:1.2rem}
+.bar{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:end;margin:.6rem 0}.bar p{margin:0}
+button,.file{font:600 .97rem/1.3 Arial;min-height:44px;padding:.6rem 1rem;border-radius:9px;border:1px solid #557866;background:#fff;color:#194933;cursor:pointer;display:inline-flex;align-items:center}
+button:hover,.file:hover{background:var(--soft)}.main,.main:hover{background:var(--green);color:#fff;border-color:var(--green)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within{outline:3px solid #62884b;outline-offset:2px}
+label{font-size:.88rem;font-weight:600}input,select,textarea{font:400 1rem/1.4 Arial;color:inherit;background:#fff;border:1px solid #8fa598;border-radius:8px;padding:.5rem .6rem;min-height:44px;width:100%}textarea{min-height:7rem}
+.bar label{display:grid;gap:.2rem}.hint{font-size:.9rem;color:#47604f;margin:.4rem 0}.error{color:var(--bad);font-weight:600}.error:empty{display:none}
+.gridbox{overflow:auto;max-height:19rem;border:1px solid var(--line);border-radius:10px;margin-top:.7rem;background:#fff}.grid{border-collapse:separate;border-spacing:0;font-size:.86rem;font-variant-numeric:tabular-nums;user-select:none}
+.grid th{position:sticky;background:var(--soft);font-weight:600;color:#415b49;padding:.25rem .55rem;border:0 solid var(--line);border-width:0 1px 1px 0;z-index:1}.grid thead th{top:0}.grid tbody th,.grid thead th:first-child{left:0}.grid thead th:first-child{z-index:2}
+.grid td{padding:.25rem .55rem;border:0 solid #e3e9e0;border-width:0 1px 1px 0;max-width:13rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:cell;min-width:3.6rem}.grid td.n{text-align:right}.grid td.s{background:#cfe5cf}
+.num{border-top:1px solid var(--line);padding:1rem 0;display:grid;grid-template-columns:minmax(7rem,1fr) minmax(10rem,1.2fr) minmax(9rem,1.5fr) auto;gap:.6rem .8rem;align-items:end}.num:first-child{border-top:0}
+.num>label{display:grid;gap:.2rem}.num.on{box-shadow:inset 4px 0 0 var(--green);padding-left:.8rem}.num .wide{grid-column:1/-1}
+.out{grid-column:1/-1;border-radius:9px;padding:.6rem .8rem;background:#f0f2ea}.out b{margin-right:.5rem}.out.ok{background:var(--okbg)}.out.ok b{color:var(--ok)}.out.bad{background:var(--badbg)}.out.bad b{color:var(--bad)}.out.wait{background:var(--waitbg)}.out.wait b{color:var(--wait)}.out small{display:block;font-size:.9rem}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:600;padding:.4rem 0}.total{font-size:1.1rem;font-weight:600;margin:.4rem 0}.text{max-width:46rem}.text p{margin:.3rem 0 .8rem}footer{border-top:1px solid var(--line);padding:1.2rem 0 2.4rem;font-size:.92rem}
+.mid{align-items:center}.num .hint{margin:0}.touch{display:none}@media(pointer:coarse){.touch{display:inline}.mouse{display:none}}
+@media(min-width:66rem){.wrap{width:min(94%,84rem)}#app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start}#drop{position:sticky;top:1rem}.gridbox{max-height:calc(100vh - 25rem);min-height:12rem}.num{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto}.num .cells{grid-column:1/3}}
+[hidden]{display:none!important}@media(max-width:44rem){.num{grid-template-columns:1fr 1fr}.num .cells{grid-column:1/-1}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Vérifier les chiffres d’un article avec son tableur", "url": "https://huggingface.co/spaces/FLORNAI/check-paper-numbers", "description": "Recalculez les chiffres d’un article à partir de son fichier Excel ou CSV. Gratuit, sans compte, et le fichier reste dans votre navigateur.", "inLanguage": "fr", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "FLORN AI", "url": "https://florn.ai/"}}</script>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><b><a href="https://florn.ai/fr/?utm_source=huggingface">FLORN AI</a></b><a href="https://florn.ai/fr/guides/verify-paper-spreadsheet?utm_source=huggingface">Lire le guide</a><a href="index.html" hreflang="en" lang="en" target="_self">English</a></div>
+<h1>Vérifier les chiffres d’un article avec son tableur</h1><p>Donnez le chiffre publié et les cellules d’où il vient. La page refait le calcul, applique l’arrondi imprimé et vous dit si les deux concordent. Gratuit, sans compte. Votre fichier reste dans votre navigateur.</p></div></header>
+<main class="wrap">
+<noscript><p class="card">Cet outil fonctionne dans votre navigateur et a besoin de JavaScript.</p></noscript>
+<div id="app" hidden>
+<section class="card" id="drop"><h2>1. Le tableur</h2><p class="hint">Excel (.xlsx) ou CSV. Choisissez un fichier ou déposez-le ici.</p>
+<div class="bar mid"><label class="file main">Choisir mon fichier<input id="file" type="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt"></label><button type="button" id="example">Montrer l’exemple</button><p><b id="name"></b></p></div>
+<p class="error" id="error" role="alert"></p>
+<div class="bar"><label id="sheetbox" for="sheet">Feuille<select id="sheet"></select></label><label id="csvbox" for="csv">Séparateur décimal du CSV<select id="csv"><option value=".">3.14</option><option value=",">3,14</option></select></label></div>
+<div class="gridbox" tabindex="0" role="region" aria-label="Contenu du tableur"><table class="grid" id="grid"></table></div><p class="hint" id="cut" hidden></p><p class="hint"><span class="mouse">Sélectionnez les cellules à la souris pour remplir la ligne en cours, ou tapez leur référence.</span><span class="touch">Touchez la première cellule, puis la dernière, ou tapez leur référence.</span></p></section>
+<section class="card"><h2>2. Les chiffres publiés</h2>
+<div class="bar"><label for="decimal">Les nombres de l’article s’écrivent<select id="decimal"><option value=".">45,026.72</option><option value=",">45 026,72</option></select></label><button type="button" id="add">Ajouter un chiffre</button></div>
+<details><summary>Coller un passage du PDF</summary><label for="passage">La page relève les nombres du passage. Vous indiquez ensuite les cellules de chacun.</label><textarea id="passage"></textarea><div class="bar"><button type="button" id="read">Relever les nombres</button><p id="found" role="status"></p></div></details>
+<div id="list"></div>
+<p class="total" id="total" role="status"></p><button type="button" id="save">Télécharger les résultats (CSV)</button></section>
+</div>
+<section class="text"><h2>Comment vérifier un PDF avec son classeur Excel</h2>
+<p>Ouvrez l’article et ses données sources côte à côte. Pour chaque chiffre, notez la figure ou le tableau, la feuille, les cellules et le calcul : une valeur seule, une moyenne, un pourcentage. Reportez-les plus haut. La page garde le nombre de décimales imprimé dans l’article : 45 026,72 concorde avec 45 027, pas avec 45 026.</p>
+<h3>L’outil lit-il le PDF ?</h3><p>Non. Vous tapez les chiffres publiés ou vous collez un passage. C’est à vous de trouver les cellules d’où vient chaque chiffre.</p>
+<h3>Mon fichier est-il envoyé ?</h3><p>Non. Le calcul se fait dans votre navigateur, et les réglages de sécurité de la page lui interdisent d’envoyer des requêtes à un serveur.</p>
+<h3>Que prouve « Concorde » ?</h3><p>Que ces cellules, avec ce calcul, donnent le chiffre imprimé après arrondi. Cela ne dit rien du plan de l’étude, du test statistique ni des conclusions.</p>
+<h3>Pourquoi un chiffre juste peut-il échouer ?</h3><p>Souvent parce que la barre d’erreur est une erreur type et non un écart-type, parce que des lignes ont été exclues, ou parce que le classeur contient une fraction au lieu d’un pourcentage. La page signale ces cas quand les nombres les montrent, sauf les lignes exclues, qu’elle ne peut pas deviner.</p>
+<h3>Et pour un rapport entier ?</h3><p><a href="https://florn.ai/fr/cas-usage/verifier-un-article-avant-soumission?utm_source=huggingface">FLORN peut vérifier une affirmation d’un rapport PDF avec son tableur</a> et en garder la preuve. Cette page est un outil séparé, plus simple. Elle ne rend pas les verdicts de FLORN.</p>
+<p class="hint">Données de l’exemple : Broz et al., <a href="https://doi.org/10.1038/s41467-024-46504-4">Nature Communications, 2024</a>, CC BY 4.0. La troisième ligne est une erreur que nous avons ajoutée.</p></section>
+</main>
+<footer><div class="wrap">FLORN AI · H INNOV LLC · <a href="mailto:contact@florn.ai">contact@florn.ai</a> · Code sous licence MIT</div></footer>
+<script type="application/json" id="strings">{"point": ",", "group": " ", "fill": "Indiquez un chiffre publié et ses cellules.", "recomputed": "Recalculé : {value} (sans arrondi {full}, nombres utilisés : {n})", "total": "Concordent : {ok} · Ne concordent pas : {bad} · Non vérifiables : {wait}", "status": {"ok": "Concorde", "bad": "Ne concorde pas", "wait": "Non vérifiable"}, "published": "Chiffre publié", "cells": "Cellules, par exemple C4:G4", "cells2": "Cellules de la partie", "of": "Cellules du total ou de la référence", "operation": "Calcul", "remove": "Retirer", "more": "Libellé et échelle", "label": "Libellé", "scale": "Multiplier le résultat", "cut": "Aperçu des {rows} premières lignes et {cols} premières colonnes. Le fichier va jusqu’à la ligne {maxR} et la colonne {last}. Tapez une référence pour utiliser le reste.", "found": "Nombres relevés : {n}", "filename": "verification-chiffres-article.csv", "columns": ["Libellé", "Publié", "Feuille", "Cellules", "Calcul", "Seconde plage", "Résultat", "Recalculé", "Sans arrondi", "Nombres utilisés", "Remarques"], "ops": {"value": "Valeur d’une cellule", "mean": "Moyenne", "sum": "Somme", "median": "Médiane", "sd": "Écart-type (échantillon)", "sem": "Erreur type de la moyenne", "min": "Minimum", "max": "Maximum", "count": "Nombre de valeurs", "percent": "Pourcentage : partie ÷ total", "percent_change": "Variation en %", "ratio": "Rapport"}, "files": {"BAD_XLSX": "Ce fichier n’est pas lisible comme classeur Excel.", "NO_SHEETS": "Aucune feuille de calcul dans ce fichier.", "TOO_BIG": "Ce fichier est trop volumineux pour la version navigateur.", "OLD_XLS": "Ancien format .xls ou fichier protégé par mot de passe. Enregistrez-le en .xlsx, sans mot de passe.", "OLD_BROWSER": "Ce navigateur est trop ancien pour ouvrir les fichiers .xlsx. Les fichiers CSV fonctionnent."}, "notes": {"NOT_A_NUMBER": "« {text} » ne suit pas l’écriture des nombres choisie plus haut.", "INEQUALITY": "« {text} » est une borne ou une approximation, pas un nombre exact.", "SHEET_NEEDED": "Choisissez une feuille.", "NO_SHEET": "Aucune feuille ne s’appelle « {sheet} ».", "BAD_CELLS": "La référence « {cells} » n’est pas lisible. Écrivez-la comme C4:G4.", "BAD_OP": "Calcul inconnu.", "BAD_NUMBER_FIELD": "« {text} » n’est pas valable ici.", "NEED_OF": "Ce calcul demande une seconde plage.", "NO_NUMBERS": "Il n’y a aucun nombre dans {cells}.", "ERROR_CELL": "{ref} contient une erreur ({text}).", "UNCACHED": "{ref} contient une formule jamais calculée. Ouvrez le fichier dans Excel, enregistrez-le et recommencez.", "ONE_CELL": "{cells} contient {n} nombres. Donnez une seule cellule, ou choisissez moyenne, somme ou un autre calcul.", "TWO_VALUES": "Il faut au moins deux nombres.", "ZERO_BASE": "La valeur de référence est nulle.", "TOO_LARGE": "La plage {cells} est trop grande.", "TIE": "Le résultat tombe exactement au milieu : les deux arrondis sont acceptés.", "TRUNCATED": "Le chiffre publié semble tronqué au lieu d’être arrondi.", "LAST_DIGIT": "L’écart ne dépasse pas une unité du dernier chiffre imprimé.", "TIMES_100": "Il concorde après multiplication par 100. Les cellules contiennent peut-être une fraction : voir « Libellé et échelle ».", "DIV_100": "Il concorde après division par 100 : voir « Libellé et échelle ».", "SIGN": "Il concorde avec le signe opposé.", "OTHER_OP": "Un autre calcul sur les mêmes cellules donne ce chiffre : {name}.", "TEXT_IGNORED": "Cellules de texte ignorées : {n}.", "NUMTEXT": "Nombres enregistrés comme texte et ignorés, comme dans Excel : {n}.", "BLANKS": "Cellules vides dans la plage : {n}."}, "example": {"name": "Exemple : figure 3a, Broz et al., Nature Communications, 2024", "cells": [[4, 2, "Ccne1+"], [4, 3, 49812.8], [4, 4, 50073.6], [4, 5, 25579.2], [4, 6, 49572], [4, 7, 50096], [5, 2, "Vgll3+"], [5, 3, 149760], [5, 4, 99622.4], [5, 5, 30456], [5, 6, 36294], [5, 7, 24840]], "claims": [{"published": "45 027", "cells": "C4:G4", "label": "Ccne1+, imprimé dans l’article"}, {"published": "68 194", "cells": "C5:G5", "label": "Vgll3+, imprimé dans l’article"}, {"published": "45 026", "cells": "C4:G4", "label": "Faute de frappe ajoutée pour l’exemple"}]}}</script>
+<script>/* check-paper-numbers, browser version. MIT License, H INNOV LLC (FLORN AI). Same rules as the Python package. */
+const CPN = (() => {
+  'use strict';
+  const MATCH = 'match', NO_MATCH = 'no match', CANNOT = 'cannot check';
+  const ONE = ['value', 'mean', 'sum', 'median', 'sd', 'sem', 'min', 'max', 'count'], TWO = ['percent', 'percent_change', 'ratio'];
+  const MAX_CELLS = 2000000, MAX_PART = 400000000;
+  class Cannot extends Error { constructor(code, params = {}) { super(code); this.code = code; this.params = params; } }
+  class Unreadable extends Error { constructor(code) { super(code); this.code = code; } }
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const SP = ' \u00a0\u2009\u202f';
+
+  function parsePublished(text, decimal = '.') {
+    const raw = String(text).trim();
+    let t = raw.replace(/[\u2212\u2013]/g, '-');
+    if (t && '<>≤≥~≈'.includes(t[0])) throw new Cannot('INEQUALITY', { text: raw });
+    if (t.endsWith('%')) t = t.slice(0, -1).replace(new RegExp(`[${SP}]+$`), '');
+    let exponent = 0, m = /^(.*?)\s*(?:[eE]|[×x*·]\s*10\s*\^?)\s*([-+]?\d{1,3})$/.exec(t);
+    if (m) { t = m[1]; exponent = parseInt(m[2], 10); }
+    const p = esc(decimal), g = `[${SP}'\u2019${decimal === '.' ? ',' : '.'}]`;
+    m = new RegExp(`^([-+]?)(\\d+|\\d{1,3}(?:${g}\\d{3})+)(?:${p}(\\d+))?$`).exec(t) || new RegExp(`^([-+]?)()${p}(\\d+)$`).exec(t);
+    if (!m) throw new Cannot('NOT_A_NUMBER', { text: raw, decimal });
+    const frac = m[3] || '';
+    return { value: Number(`${m[1]}${m[2].replace(/\D/g, '') || '0'}.${frac || '0'}e${exponent}`), decimals: frac.length - exponent };
+  }
+
+  const colNumber = s => [...s.toUpperCase()].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+  const colLetters = n => { let o = ''; while (n) { const r = (n - 1) % 26; o = String.fromCharCode(65 + r) + o; n = (n - 1 - r) / 26; } return o; };
+  const key = (r, c) => r * 16384 + (c - 1);
+
+  function splitRefs(text) {
+    const s = String(text).trim(), out = [], re = /\s*(?:(?:'((?:[^']|'')+)'|([^\s,;'!]+))!)?([^\s,;!']+)\s*(?:[,;]|\s|$)/y;
+    let pos = 0;
+    while (pos < s.length) {
+      re.lastIndex = pos; const m = re.exec(s);
+      if (!m) throw new Cannot('BAD_CELLS', { cells: s });
+      out.push([(m[1] || '').replace(/''/g, "'") || m[2] || '', m[3]]); pos = re.lastIndex;
+    }
+    if (!out.length) throw new Cannot('BAD_CELLS', { cells: s });
+    return out;
+  }
+
+  function findSheet(book, name) {
+    const w = String(name || '').trim(), names = Object.keys(book);
+    if (!w) { if (names.length === 1) return book[names[0]]; throw new Cannot('SHEET_NEEDED', { sheets: names.join(', ') }); }
+    const k = names.find(n => n.trim().toLowerCase() === w.toLowerCase());
+    if (k === undefined) throw new Cannot('NO_SHEET', { sheet: w });
+    return book[k];
+  }
+
+  function collect(book, sheet, cells) {
+    const numbers = [], ignored = { text: 0, numtext: 0, blank: 0 };
+    for (const [own, ref] of splitRefs(cells)) {
+      const table = findSheet(book, own || sheet);
+      const m = /^\$?([A-Za-z]{1,3})(?:\$?([1-9]\d{0,6}))?(?::\$?([A-Za-z]{1,3})(?:\$?([1-9]\d{0,6}))?)?$/.exec(ref);
+      if (!m || (!m[3] && !m[2]) || (m[3] && !m[2] !== !m[4])) throw new Cannot('BAD_CELLS', { cells: ref });
+      let a = colNumber(m[1]), b = m[3] ? colNumber(m[3]) : a; if (a > b) [a, b] = [b, a];
+      let keys = [];
+      if (!m[2]) {
+        for (const k of table.keys()) { const c = k % 16384 + 1; if (c >= a && c <= b) keys.push(k); }
+        keys.sort((x, y) => x - y);
+      } else {
+        let t = +m[2], u = +(m[4] || m[2]); if (t > u) [t, u] = [u, t];
+        if ((u - t + 1) * (b - a + 1) > MAX_CELLS) throw new Cannot('TOO_LARGE', { cells: ref });
+        for (let r = t; r <= u; r++) for (let c = a; c <= b; c++) keys.push(key(r, c));
+      }
+      for (const k of keys) {
+        const cell = table.get(k) || ['blank', ''], where = () => colLetters(k % 16384 + 1) + Math.floor(k / 16384);
+        if (cell[0] === 'number') numbers.push(cell[1]);
+        else if (cell[0] === 'error') throw new Cannot('ERROR_CELL', { ref: where(), text: cell[1] });
+        else if (cell[0] === 'uncached') throw new Cannot('UNCACHED', { ref: where() });
+        else ignored[cell[0]]++;
+      }
+    }
+    if (!numbers.length) throw new Cannot('NO_NUMBERS', { cells: String(cells).trim() });
+    return { numbers, ignored };
+  }
+
+  function fsum(v) { let s = 0, c = 0; for (const x of v) { const t = s + x; c += Math.abs(s) >= Math.abs(x) ? (s - t) + x : (x - t) + s; s = t; } return s + c; }
+
+  function calculate(op, x, y) {
+    const n = x.length;
+    switch (op) {
+      case 'value': if (n !== 1) throw new Cannot('ONE_CELL', { n, cells: '' }); return x[0];
+      case 'count': return n;
+      case 'sum': return fsum(x);
+      case 'mean': return fsum(x) / n;
+      case 'min': return x.reduce((a, b) => Math.min(a, b));
+      case 'max': return x.reduce((a, b) => Math.max(a, b));
+      case 'median': { const s = [...x].sort((a, b) => a - b), h = n >> 1; return n % 2 ? s[h] : (s[h - 1] + s[h]) / 2; }
+      case 'sd': case 'sem': {
+        if (n < 2) throw new Cannot('TWO_VALUES');
+        const mean = fsum(x) / n, sd = Math.sqrt(fsum(x.map(v => (v - mean) ** 2)) / (n - 1));
+        return op === 'sd' ? sd : sd / Math.sqrt(n);
+      }
+    }
+    const a = fsum(x), b = fsum(y || []);
+    if (b === 0) throw new Cannot('ZERO_BASE');
+    return op === 'ratio' ? a / b : op === 'percent' ? 100 * a / b : 100 * (a - b) / b;
+  }
+
+  const agrees = (c, p, d) => Math.abs(c - p) <= 0.5 * 10 ** -d + 1e-12 * Math.max(Math.abs(c), Math.abs(p));
+
+  function roundLike(v, d) { const s = roundRaw(v, d); return /[1-9]/.test(s) ? s : s.replace('-', ''); }
+  function roundRaw(v, d) {
+    if (d >= 0) return Math.abs(v) < 1e20 ? v.toFixed(d) : String(v);
+    const u = 10n ** BigInt(-d), neg = v < 0, n = BigInt(Math.trunc(Math.abs(v)));
+    const q = (n * 2n + u) / (2n * u) * u;
+    return (neg ? '-' : '') + q.toString();
+  }
+
+  function numberField(text, column, def) {
+    const t = String(text || '').trim(); if (!t) return def;
+    const v = /^[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?$/.test(t) ? Number(t) : NaN;
+    if (!Number.isFinite(v) || (column === 'decimals' && (!Number.isInteger(v) || Math.abs(v) > 15)) || (column === 'scale' && v === 0)) throw new Cannot('BAD_NUMBER_FIELD', { text: t, column });
+    return v;
+  }
+
+  function check(book, claim, decimal = '.') {
+    let computed, published, decimals, x, ignored, op, scale;
+    try {
+      op = (claim.operation || 'value').trim().toLowerCase().replace(/[ -]/g, '_');
+      if (!ONE.includes(op) && !TWO.includes(op)) throw new Cannot('BAD_OP', { op });
+      ({ value: published, decimals } = parsePublished(claim.published ?? '', decimal));
+      decimals = numberField(claim.decimals, 'decimals', decimals);
+      scale = numberField(claim.scale, 'scale', 1);
+      ({ numbers: x, ignored } = collect(book, claim.sheet, claim.cells ?? ''));
+      let y;
+      if (TWO.includes(op)) {
+        if (!String(claim.of || '').trim()) throw new Cannot('NEED_OF');
+        const more = collect(book, claim.sheet, claim.of); y = more.numbers;
+        for (const k in ignored) ignored[k] += more.ignored[k];
+      }
+      if (op === 'value' && x.length !== 1) throw new Cannot('ONE_CELL', { n: x.length, cells: String(claim.cells).trim() });
+      computed = calculate(op, x, y) * scale;
+    } catch (e) {
+      if (!(e instanceof Cannot)) throw e;
+      return { claim, status: CANNOT, computed: null, rounded: '', n: 0, notes: [[e.code, e.params]] };
+    }
+    const notes = [], unit = 10 ** -decimals, gap = Math.abs(computed - published), ok = agrees(computed, published, decimals);
+    if (ok) {
+      if (Math.abs(gap - unit / 2) <= 1e-12 * Math.max(Math.abs(computed), Math.abs(published)) + 1e-9 * unit) notes.push(['TIE', {}]);
+    } else {
+      const steps = computed / unit, cut = Math.trunc(steps + (steps < 0 || Object.is(steps, -0) ? -1e-9 : 1e-9)) * unit;
+      if (Math.abs(cut - published) <= 1e-6 * unit + 1e-12 * Math.abs(published)) notes.push(['TRUNCATED', {}]);
+      else if (gap <= unit * (1 + 1e-9)) notes.push(['LAST_DIGIT', {}]);
+      if (computed !== 0 && published !== 0) {
+        if (agrees(computed * 100, published, decimals)) notes.push(['TIMES_100', {}]);
+        if (agrees(computed / 100, published, decimals)) notes.push(['DIV_100', {}]);
+        if (agrees(-computed, published, decimals)) notes.push(['SIGN', {}]);
+      }
+      if (ONE.includes(op) && x.length > 1) for (const o of ['mean', 'median', 'sd', 'sem', 'sum'])
+        if (o !== op && agrees(calculate(o, x) * scale, published, decimals)) notes.push(['OTHER_OP', { op: o }]);
+    }
+    for (const [k, c] of [['text', 'TEXT_IGNORED'], ['numtext', 'NUMTEXT'], ['blank', 'BLANKS']]) if (ignored[k]) notes.push([c, { n: ignored[k] }]);
+    return { claim, status: ok ? MATCH : NO_MATCH, computed, rounded: roundLike(computed, decimals), n: x.length, notes };
+  }
+
+  function extractNumbers(passage, decimal = '.') {
+    const text = String(passage).replace(/\s+/g, ' ').trim(), g = `[${decimal === '.' ? ',' : '.'}\u00a0\u2009\u202f ]`;
+    const re = new RegExp(`(?<![\\p{L}\\p{N}_.,/])(?:[<>\u2264\u2265~\u2248]\\s?)?[-+\u2212]?(?:\\d{1,3}(?:${g}\\d{3})+(?!\\d)|\\d+)(?:${esc(decimal)}\\d+)?\\s?%?(?![\\p{L}\\p{N}_/]|[.,]\\d)`, 'gu');
+    const out = [];
+    for (const m of text.matchAll(re)) {
+      let b = text.slice(Math.max(0, m.index - 40), m.index);
+      if (b.length === 40 && b.includes(' ')) b = b.slice(b.indexOf(' ') + 1);
+      out.push([m[0].trim(), b.trim()]);
+    }
+    return out;
+  }
+
+  /* ---------- files ---------- */
+  function textCell(t) {
+    if (!t.trim()) return ['blank', ''];
+    try { parsePublished(t); return ['numtext', t]; } catch (e) { if (e instanceof Cannot) return ['text', t]; throw e; }
+  }
+
+  async function unzip(buf) {
+    const dv = new DataView(buf), n = buf.byteLength; let e = -1;
+    for (let i = n - 22; i >= Math.max(0, n - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Unreadable('BAD_XLSX');
+    const files = new Map(), count = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+    if (count === 0xffff || p === 0xffffffff) throw new Unreadable('BAD_XLSX');
+    for (let i = 0; i < count; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Unreadable('BAD_XLSX');
+      const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+      const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nl));
+      files.set(name.toLowerCase(), { flags: dv.getUint16(p + 8, true), method: dv.getUint16(p + 10, true), csize: dv.getUint32(p + 20, true), size: dv.getUint32(p + 24, true), off: dv.getUint32(p + 42, true) });
+      p += 46 + nl + xl + cl;
+    }
+    return {
+      has: name => files.has(name.toLowerCase()),
+      async read(name) {
+        const f = files.get(name.toLowerCase());
+        if (!f || f.flags & 1 || f.size > MAX_PART) throw new Unreadable(f && f.size > MAX_PART ? 'TOO_BIG' : 'BAD_XLSX');
+        const start = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), raw = new Uint8Array(buf, start, f.csize);
+        let bytes = raw;
+        if (f.method === 8) bytes = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+        else if (f.method !== 0) throw new Unreadable('BAD_XLSX');
+        const u = new Uint8Array(bytes), enc = u[0] === 0xff && u[1] === 0xfe ? 'utf-16le' : u[0] === 0xfe && u[1] === 0xff ? 'utf-16be' : 'utf-8';
+        const s = new TextDecoder(enc).decode(u);
+        if (s.slice(0, 2000).includes('<!DOCTYPE')) throw new Unreadable('BAD_XLSX');
+        return s;
+      }
+    };
+  }
+
+  const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+  const decodeXml = s => s.includes('&') ? s.replace(/&(?:#x([0-9a-fA-F]+)|#(\d+)|(\w+));/g, (a, h, d, n) => h ? String.fromCodePoint(parseInt(h, 16)) : d ? String.fromCodePoint(+d) : ENT[n] ?? a) : s;
+  /* Minimal XML walker: calls open(name, attrs), close(name) and text(string). */
+  function walk(xml, on) {
+    const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<(\/?)([^\s\/>]+)((?:\s+[^\s=\/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
+    let m;
+    while ((m = re.exec(xml))) {
+      if (m[6] !== undefined) on.text(decodeXml(m[6].replace(/\r\n?/g, '\n')));
+      else if (m[1] !== undefined) on.text(m[1]);
+      else if (m[3]) {
+        const name = m[3].slice(m[3].indexOf(':') + 1);
+        if (m[2]) on.close(name); else { on.open(name, m[4]); if (m[5]) on.close(name); }
+      }
+    }
+  }
+  const attr = (s, name) => { const m = new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(s || ''); return m ? decodeXml(m[1] ?? m[2]) : null; };
+
+  async function readXlsx(buf) {
+    try {
+      const zip = await unzip(buf), strings = [], book = {}, rel = {}, sheets = [];
+      if (zip.has('xl/sharedStrings.xml')) {
+        let cur = '', inT = false, ph = 0;
+        walk(await zip.read('xl/sharedStrings.xml'), {
+          open(n) { if (n === 'si') cur = ''; else if (n === 't') inT = true; else if (n === 'rPh') ph++; },
+          close(n) { if (n === 'si') strings.push(cur); else if (n === 't') inT = false; else if (n === 'rPh') ph--; },
+          text(t) { if (inT && !ph) cur += t; }
+        });
+      }
+      walk(await zip.read('xl/_rels/workbook.xml.rels'), { open(n, a) { if (n === 'Relationship') rel[attr(a, 'Id')] = attr(a, 'Target'); }, close() {}, text() {} });
+      walk(await zip.read('xl/workbook.xml'), { open(n, a) { if (n === 'sheet') sheets.push([attr(a, 'name'), rel[attr(a, '[\\w]+:id')] || '']); }, close() {}, text() {} });
+      for (const [name, target] of sheets) {
+        const path = target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+        if (!zip.has(path) || !path.toLowerCase().includes('worksheet')) continue;
+        book[name] = sheetTable(await zip.read(path), strings);
+      }
+      if (!Object.keys(book).length) throw new Unreadable('NO_SHEETS');
+      return book;
+    } catch (e) { if (e instanceof Unreadable) throw e; throw new Unreadable('BAD_XLSX'); }
+  }
+
+  function sheetTable(xml, strings) {
+    const table = new Map(); let row = 0, col = 0, r = 0, c = 0, type = null, v = null, f = false, inl = null, where = '', ph = 0, inCell = false;
+    walk(xml, {
+      open(n, a) {
+        if (n === 'row') { row = +(attr(a, 'r') || row + 1); col = 0; }
+        else if (n === 'c') {
+          const m = /^([A-Z]+)(\d+)$/.exec(attr(a, 'r') || '');
+          [r, c] = m ? [+m[2], colNumber(m[1])] : [row, col + 1]; col = c; type = attr(a, 't') || 'n'; v = null; f = false; inl = null; inCell = true;
+        } else if (!inCell) return;
+        else if (n === 'v') { v = ''; where = 'v'; } else if (n === 'f') { f = true; where = 'f'; } else if (n === 'is') inl = '';
+        else if (n === 't' && inl !== null) where = 'is'; else if (n === 'rPh') ph++;
+      },
+      close(n) {
+        if (n === 'v' || n === 'f' || n === 't') where = ''; else if (n === 'rPh' && inCell) ph--;
+        else if (n === 'c') {
+          inCell = false; let cell;
+          if (type === 'inlineStr') cell = textCell(inl || '');
+          else if (v === null || v === '') cell = f && type !== 'str' ? ['uncached', ''] : ['blank', ''];
+          else if (type === 's') { if (strings[+v] === undefined) throw new Unreadable('BAD_XLSX'); cell = textCell(strings[+v]); }
+          else if (type === 'e') cell = ['error', v];
+          else if (type === 'n') { const x = Number(v); if (!Number.isFinite(x)) throw new Unreadable('BAD_XLSX'); cell = ['number', x]; }
+          else cell = type === 'str' ? textCell(v) : ['text', v];
+          if (cell[0] !== 'blank') table.set(key(r, c), cell);
+        }
+      },
+      text(t) { if (where === 'v') v += t; else if (where === 'is' && !ph) inl += t; }
+    });
+    return table;
+  }
+
+  function delimiterOf(text) {
+    const n = { ',': 0, ';': 0, '\t': 0 }; let q = false;
+    for (const ch of text) {
+      if (ch === '"') q = !q;
+      else if (ch === '\n' && !q) { if (n[','] || n[';'] || n['\t']) break; }
+      else if (!q && ch in n) n[ch]++;
+    }
+    return Object.keys(n).reduce((a, b) => n[b] > n[a] ? b : a);
+  }
+
+  function parseCsv(text, d = delimiterOf(text)) {
+    const rows = []; let row = [], cur = '', q = false, start = true;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"' && start) { q = true; start = false; }
+      else if (ch === d) { row.push(cur); cur = ''; start = true; }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; start = true; }
+      else { cur += ch; start = false; }
+    }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+
+  function decode(buf) {
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return new TextDecoder('windows-1252').decode(buf); }
+  }
+
+  function readCsv(buf, decimal = '.') {
+    const table = new Map();
+    parseCsv(decode(buf).replace(/\r\n?/g, '\n')).forEach((cells, i) => cells.forEach((raw, j) => {
+      const t = raw.trim(); if (!t) return;
+      const plain = decimal === ',' && !t.includes('.') ? t.replaceAll(',', '.') : t;
+      const num = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/.test(plain) && Number.isFinite(Number(plain));
+      table.set(key(i + 1, j + 1), num ? ['number', Number(plain)] : textCell(t));
+    }));
+    return { CSV: table };
+  }
+
+  async function load(buf, decimal = '.') {
+    const h = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+    if (h[0] === 0x50 && h[1] === 0x4b && h[2] === 3 && h[3] === 4) return readXlsx(buf);
+    if (h[0] === 0xd0 && h[1] === 0xcf) throw new Unreadable('OLD_XLS');
+    return readCsv(buf, decimal);
+  }
+
+  return { MATCH, NO_MATCH, CANNOT, ONE, TWO, Unreadable, parsePublished, check, extractNumbers, load, readCsv, parseCsv, colLetters, colNumber, key };
+})();
+(() => {
+  'use strict';
+  const T = JSON.parse(document.getElementById('strings').textContent), $ = id => document.getElementById(id);
+  const ROWS = 300, COLS = 40, LIMIT = 100 * 1024 * 1024;
+  let book = null, raw = null, sheet = '', claims = [], active = 0, field = 'cells', anchor = null, dragging = false, touch = false, serial = 0;
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const fill = (s, p) => s.replace(/\{(\w+)\}/g, (a, k) => k === 'name' ? T.ops[p.op] || p.op : p[k] ?? a);
+  const decimal = () => $('decimal').value;
+  const claimOf = c => ({ ...c, sheet: c.sheet || sheet });
+
+  function status(c) {
+    if (!c.published.trim()) return null;
+    if (!c.cells.trim()) { const r = CPN.check(book, claimOf(c), decimal()); return ['INEQUALITY', 'NOT_A_NUMBER'].includes(r.notes[0][0]) ? r : null; }
+    return CPN.check(book, claimOf(c), decimal());
+  }
+  function paint(i) {
+    const c = claims[i], box = c.out, r = book && status(c);
+    box.className = 'out'; box.textContent = '';
+    if (!r) { box.append(T.fill); }
+    else {
+      const kind = { [CPN.MATCH]: 'ok', [CPN.NO_MATCH]: 'bad', [CPN.CANNOT]: 'wait' }[r.status];
+      box.classList.add(kind); box.append(el('b', { textContent: T.status[kind] }));
+      if (r.computed !== null) box.append(fill(T.recomputed, { value: show(r.rounded), full: show(String(+r.computed.toPrecision(12))), n: r.n }), Object.keys(book).length > 1 ? ` · ${claimOf(c).sheet}` : '');
+      for (const [code, p] of r.notes) box.append(el('small', { textContent: fill(T.notes[code], p) }));
+    }
+    summary();
+  }
+  const show = s => { if (/e/.test(s)) return s; const [a, b] = s.split('.'); const g = a.replace(/\B(?=(\d{3})+$)/g, T.group); return b ? g + T.point + b : g; };
+  function summary() {
+    const n = { ok: 0, bad: 0, wait: 0 };
+    for (const c of claims) for (const k in n) if (c.out.classList.contains(k)) n[k]++;
+    $('total').textContent = fill(T.total, n); $('save').disabled = !(n.ok + n.bad + n.wait);
+  }
+  function focusRow(i, f = 'cells') { if (active !== i || field !== f) anchor = null; active = i; field = f; claims.forEach((c, j) => c.node.classList.toggle('on', j === i)); mark(); }
+
+  function addClaim(c = {}) {
+    c = { published: '', cells: '', operation: 'value', of: '', label: '', sheet: '', scale: '', ...c };
+    const id = 'n' + ++serial, at = () => claims.indexOf(c);
+    const input = (name, text, cls = '') => {
+      const i = el('input', { value: c[name], autocomplete: 'off', spellcheck: false, id: id + name });
+      i.addEventListener('input', () => { c[name] = i.value; if (name === 'cells' || name === 'of') { useSheet(c, name); mark(); } if (name === 'label') context(); paint(at()); });
+      i.addEventListener('focus', () => focusRow(at(), name === 'of' ? 'of' : 'cells'));
+      c['in_' + name] = i; return el('label', { className: cls, htmlFor: i.id }, text, i);
+    };
+    const op = el('select', { id: id + 'op' }, ...Object.entries(T.ops).map(([v, t]) => el('option', { value: v, textContent: t })));
+    op.value = c.operation;
+    const of = input('of', T.of, 'cells'), sync = () => { of.hidden = !CPN.TWO.includes(c.operation); c.in_cells.parentNode.firstChild.textContent = of.hidden ? T.cells : T.cells2; };
+    const scale = el('select', { id: id + 'sc' }, ...[['', '1'], ['100', '100'], ['0.01', T.point === ',' ? '0,01' : '0.01']].map(([v, t]) => el('option', { value: v, textContent: '× ' + t })));
+    scale.value = c.scale; scale.addEventListener('change', () => { c.scale = scale.value; paint(at()); });
+    op.addEventListener('change', () => { c.operation = op.value; sync(); if (field === 'of') field = 'cells'; paint(at()); mark(); });
+    op.addEventListener('focus', () => focusRow(at()));
+    const del = el('button', { type: 'button', textContent: T.remove });
+    del.addEventListener('click', () => { const i = at(); claims.splice(i, 1); c.node.remove(); if (!claims.length) addClaim(); focusRow(Math.min(i, claims.length - 1)); summary(); claims[active].in_published.focus(); });
+    const from = el('p', { className: 'hint wide' }), context = () => { from.hidden = !c.label; from.textContent = c.label; }; context();
+    c.out = el('div', { className: 'out' }); c.out.setAttribute('role', 'status');
+    c.node = el('div', { className: 'num' }, from, input('published', T.published), el('label', { htmlFor: op.id }, T.operation, op), input('cells', T.cells, 'cells'), del, of,
+      el('details', { className: 'wide' }, el('summary', { textContent: T.more }), el('div', { className: 'bar' }, input('label', T.label), el('label', { htmlFor: scale.id }, T.scale, scale))), c.out);
+    claims.push(c); $('list').append(c.node); sync(); paint(claims.length - 1); return c;
+  }
+
+  /* ---------- grid ---------- */
+  function grid() {
+    const table = book[sheet], g = $('grid'); g.textContent = '';
+    let maxR = 1, maxC = 1; for (const k of table.keys()) { const r = Math.floor(k / 16384), c = k % 16384 + 1; if (r > maxR) maxR = r; if (c > maxC) maxC = c; }
+    const R = Math.min(maxR, ROWS), C = Math.min(maxC, COLS), head = el('tr', {}, el('th'));
+    for (let c = 1; c <= C; c++) head.append(el('th', { textContent: CPN.colLetters(c), scope: 'col' }));
+    const body = el('tbody');
+    for (let r = 1; r <= R; r++) {
+      const tr = el('tr', {}, el('th', { textContent: r, scope: 'row' }));
+      for (let c = 1; c <= C; c++) {
+        const v = table.get(CPN.key(r, c)), td = el('td', { textContent: v ? v[0] === 'number' ? String(+v[1].toPrecision(12)).replace('.', T.point) : v[0] === 'uncached' ? '?' : v[1] : '', className: v && v[0] === 'number' ? 'n' : '' });
+        td.dataset.r = r; td.dataset.c = c; tr.append(td);
+      }
+      body.append(tr);
+    }
+    g.append(el('thead', {}, head), body);
+    $('cut').hidden = R === maxR && C === maxC; $('cut').textContent = fill(T.cut, { rows: R, cols: C, maxR, last: CPN.colLetters(maxC) }); mark();
+  }
+  function mark() {
+    const c = claims[active], text = c && (!c.sheet || c.sheet === sheet) ? c[field] : '', boxes = [];
+    for (const part of (text || '').split(/[\s,;]+/)) {
+      const m = /^\$?([A-Za-z]{1,3})\$?(\d*)(?::\$?([A-Za-z]{1,3})\$?(\d*))?$/.exec(part); if (!m) continue;
+      const a = CPN.colNumber(m[1]), b = m[3] ? CPN.colNumber(m[3]) : a, t = +m[2] || 1, u = m[4] ? +m[4] : m[2] ? +m[2] : Infinity;
+      if (m[2] || m[3]) boxes.push([Math.min(t, u), Math.max(t, u), Math.min(a, b), Math.max(a, b)]);
+    }
+    for (const td of $('grid').querySelectorAll('td')) { const r = +td.dataset.r, k = +td.dataset.c; td.classList.toggle('s', boxes.some(b => r >= b[0] && r <= b[1] && k >= b[2] && k <= b[3])); }
+  }
+  /* Two ranges can sit on two sheets: the second one then carries its own sheet name. */
+  function useSheet(c, name) {
+    const other = c[name === 'of' ? 'cells' : 'of'].trim();
+    if (CPN.TWO.includes(c.operation) && other && c.sheet && c.sheet !== sheet) return `'${sheet.replace(/'/g, "''")}'!`;
+    c.sheet = sheet; return '';
+  }
+  function choose(end) {
+    const [r, c] = anchor, [x, y] = end, a = CPN.colLetters(Math.min(c, y)) + Math.min(r, x), b = CPN.colLetters(Math.max(c, y)) + Math.max(r, x), q = claims[active];
+    q[field] = q['in_' + field].value = useSheet(q, field) + (a === b ? a : a + ':' + b); paint(active); mark();
+  }
+  const at = e => { const t = e.target.closest && e.target.closest('td'); return t && [+t.dataset.r, +t.dataset.c]; };
+  $('grid').addEventListener('pointerdown', e => {
+    touch = e.pointerType === 'touch';
+    const p = at(e); if (!p || e.button || touch) return;
+    if (!(anchor && e.shiftKey)) { anchor = p; dragging = true; }
+    choose(p);
+  });
+  /* With a finger: first cell, then last cell. Scrolling the table does not select anything. */
+  $('grid').addEventListener('click', e => {
+    const p = touch && at(e); if (!p) return;
+    if (anchor && !anchor.done) anchor.done = true; else anchor = p;
+    choose(p);
+  });
+  $('grid').addEventListener('pointerover', e => { const p = dragging && at(e); if (p) choose(p); });
+  addEventListener('pointerup', () => { dragging = false; });
+
+  /* ---------- files ---------- */
+  function open(name, isCsv) {
+    const s = $('sheet'), names = Object.keys(book); s.textContent = '';
+    for (const n of names) s.append(el('option', { value: n, textContent: n }));
+    sheet = names[0]; $('sheetbox').hidden = names.length < 2; $('csvbox').hidden = !isCsv; $('name').textContent = name; grid();
+  }
+  async function take(file) {
+    $('error').textContent = '';
+    try {
+      if (file.size > LIMIT) throw new CPN.Unreadable('TOO_BIG');
+      const buf = await file.arrayBuffer(), next = await CPN.load(buf, $('csv').value);
+      book = next; const csv = Object.keys(next).length === 1 && 'CSV' in next; raw = csv ? buf : null;
+      claims.forEach(c => c.node.remove()); claims = []; open(file.name, csv); addClaim(); focusRow(0);
+    } catch (e) { $('error').textContent = T.files[e.code] || T.files.BAD_XLSX; }
+  }
+  function example() {
+    $('error').textContent = ''; raw = null; claims.forEach(c => c.node.remove()); claims = [];
+    book = { 'Figure 3': new Map(T.example.cells.map(([r, c, v]) => [CPN.key(r, c), [typeof v === 'number' ? 'number' : 'text', v]])) };
+    open(T.example.name, false); $('decimal').value = T.point;
+    T.example.claims.forEach(c => addClaim({ ...c, operation: 'mean', sheet: 'Figure 3' })); focusRow(0);
+  }
+  $('file').addEventListener('change', e => { if (e.target.files[0]) take(e.target.files[0]); e.target.value = ''; });
+  $('drop').addEventListener('dragover', e => e.preventDefault());
+  $('drop').addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files[0]) take(e.dataTransfer.files[0]); });
+  $('example').addEventListener('click', example);
+  $('sheet').addEventListener('change', e => { sheet = e.target.value; anchor = null; grid(); });
+  $('csv').addEventListener('change', () => { if (raw) { book = CPN.readCsv(raw, $('csv').value); grid(); claims.forEach((c, i) => paint(i)); } });
+  $('decimal').addEventListener('change', () => claims.forEach((c, i) => paint(i)));
+  $('add').addEventListener('click', () => { const c = addClaim(); focusRow(claims.length - 1); c.in_published.focus(); });
+  $('read').addEventListener('click', () => {
+    const found = CPN.extractNumbers($('passage').value, decimal()); $('found').textContent = fill(T.found, { n: found.length });
+    if (!found.length) return;
+    for (const c of claims.filter(c => !c.published.trim() && !c.cells.trim())) { c.node.remove(); claims.splice(claims.indexOf(c), 1); }
+    const first = claims.length; for (const [n, label] of found.slice(0, 200)) addClaim({ published: n, label }); focusRow(first);
+  });
+  $('save').addEventListener('click', () => {
+    const sep = T.point === ',' ? ';' : ',', q = v => `"${String(v ?? '').replace(/^(?=[=@])/, "'").replace(/"/g, '""')}"`, lines = [T.columns.map(q).join(sep)], num = v => String(v ?? '').replace('.', T.point);
+    for (const c of claims) { const r = status(c); if (r) lines.push([c.label, c.published, claimOf(c).sheet, c.cells, T.ops[c.operation], CPN.TWO.includes(c.operation) ? c.of : '', T.status[{ [CPN.MATCH]: 'ok', [CPN.NO_MATCH]: 'bad', [CPN.CANNOT]: 'wait' }[r.status]], num(r.rounded), num(r.computed === null ? '' : +r.computed.toPrecision(15)), r.n, r.notes.map(([k, p]) => fill(T.notes[k], p)).join(' / ')].map(q).join(sep)); }
+    const url = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' })), a = el('a', { href: url, download: T.filename, target: '_self' }); a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  if (typeof DecompressionStream === 'undefined') $('error').textContent = T.files.OLD_BROWSER;
+  example(); $('app').hidden = false;
+})();
+</script>
+</body></html>

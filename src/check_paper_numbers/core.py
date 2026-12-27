@@ -1,0 +1,345 @@
+"""Recompute published numbers from spreadsheet cells. No dependency."""
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Dict, List, Optional, Tuple
+
+MATCH, NO_MATCH, CANNOT_CHECK = "match", "no match", "cannot check"
+
+ONE_RANGE = ("value", "mean", "sum", "median", "sd", "sem", "min", "max", "count")
+TWO_RANGES = ("percent", "percent_change", "ratio")
+OPERATIONS = ONE_RANGE + TWO_RANGES
+
+OPERATION_NAMES = {
+    "value": "value", "mean": "mean", "sum": "sum", "median": "median",
+    "sd": "sample standard deviation", "sem": "standard error of the mean",
+    "min": "minimum", "max": "maximum", "count": "count of numbers",
+    "percent": "percentage", "percent_change": "percentage change", "ratio": "ratio",
+}
+
+MESSAGES = {
+    "NOT_A_NUMBER": '"{text}" is not a number with "{decimal}" as the decimal mark',
+    "INEQUALITY": '"{text}" is a bound or an approximation, not an exact number',
+    "SHEET_NEEDED": "several sheets in this workbook: name one ({sheets})",
+    "NO_SHEET": 'no sheet named "{sheet}"',
+    "BAD_CELLS": 'cannot read the cell reference "{cells}"',
+    "BAD_OP": 'unknown operation "{op}"',
+    "BAD_NUMBER_FIELD": '"{text}" is not valid in the column "{column}"',
+    "NEED_OF": "this operation needs a second range, in the column \"of\"",
+    "NO_NUMBERS": "no number in {cells}",
+    "ERROR_CELL": "{ref} contains an error ({text})",
+    "UNCACHED": "{ref} holds a formula that was never calculated: open the file in Excel, save it, and try again",
+    "ONE_CELL": "{n} numbers in {cells}: give a single cell, or choose mean, sum or another operation",
+    "TWO_VALUES": "at least two numbers are needed",
+    "ZERO_BASE": "the reference value is zero",
+    "TOO_LARGE": "the range {cells} is too large",
+    "TIE": "the result falls exactly halfway: both roundings are accepted",
+    "TRUNCATED": "the published number looks truncated instead of rounded",
+    "LAST_DIGIT": "the gap is at most one unit in the last printed digit",
+    "TIMES_100": "it matches after multiplying by 100: the cells may hold a fraction (set scale to 100)",
+    "DIV_100": "it matches after dividing by 100 (set scale to 0.01)",
+    "SIGN": "it matches with the opposite sign",
+    "OTHER_OP": "the {name} of the same cells gives this number",
+    "TEXT_IGNORED": "{n} text cell(s) ignored",
+    "NUMTEXT": "{n} number(s) stored as text and ignored, as Excel does",
+    "BLANKS": "{n} blank cell(s) in the range",
+}
+
+
+class CannotCheck(Exception):
+    def __init__(self, code: str, **params):
+        super().__init__(code)
+        self.code, self.params = code, params
+
+
+@dataclass
+class Claim:
+    published: str
+    cells: str
+    operation: str = "value"
+    label: str = ""
+    sheet: str = ""
+    of: str = ""
+    scale: str = ""
+    decimals: str = ""
+
+
+@dataclass
+class Result:
+    claim: Claim
+    status: str
+    computed: Optional[float] = None
+    rounded: str = ""
+    n: int = 0
+    notes: List[Tuple[str, dict]] = field(default_factory=list)
+
+    def note_text(self) -> str:
+        return "; ".join(message(code, params) for code, params in self.notes)
+
+
+def message(code: str, params: dict) -> str:
+    values = dict(params)
+    if "op" in values:
+        values["name"] = OPERATION_NAMES.get(values["op"], values["op"])
+    return MESSAGES[code].format(**values)
+
+
+# ---------------------------------------------------------------- published numbers
+
+SPACES = " \u00a0\u2009\u202f"
+_SCI = re.compile(r"^(.*?)\s*(?:[eE]|[×x*·]\s*10\s*\^?)\s*([-+]?\d{1,3})$")
+
+
+def parse_published(text: str, decimal: str = ".") -> Tuple[float, int]:
+    """Return (value, printed decimals). Decimals may be negative for 1.2e5."""
+    raw = str(text).strip()
+    t = raw.replace("\u2212", "-").replace("\u2013", "-")
+    if t[:1] in "<>≤≥~≈" and t:
+        raise CannotCheck("INEQUALITY", text=raw)
+    if t.endswith("%"):
+        t = t[:-1].rstrip(SPACES)
+    exponent = 0
+    m = _SCI.match(t)
+    if m:
+        t, exponent = m.group(1), int(m.group(2))
+    point = re.escape(decimal)
+    group = r"[" + SPACES + r"'\u2019" + (r"," if decimal == "." else r".") + r"]"
+    m = re.match(rf"^([-+]?)(\d+|\d{{1,3}}(?:{group}\d{{3}})+)(?:{point}(\d+))?$", t)
+    if not m:
+        m2 = re.match(rf"^([-+]?)(){point}(\d+)$", t)
+        if not m2:
+            raise CannotCheck("NOT_A_NUMBER", text=raw, decimal=decimal)
+        m = m2
+    sign, whole, frac = m.group(1), re.sub(r"\D", "", m.group(2)) or "0", m.group(3) or ""
+    value = float(f"{sign}{whole}.{frac or '0'}e{exponent}")
+    return value, len(frac) - exponent
+
+
+# ---------------------------------------------------------------- cell references
+
+_REF = re.compile(r"^\$?([A-Za-z]{1,3})(?:\$?([1-9]\d{0,6}))?(?::\$?([A-Za-z]{1,3})(?:\$?([1-9]\d{0,6}))?)?$")
+MAX_CELLS = 2_000_000
+
+
+def column_number(letters: str) -> int:
+    n = 0
+    for ch in letters.upper():
+        n = n * 26 + ord(ch) - 64
+    return n
+
+
+def column_letters(n: int) -> str:
+    out = ""
+    while n:
+        n, r = divmod(n - 1, 26)
+        out = chr(65 + r) + out
+    return out
+
+
+def split_references(text: str) -> List[Tuple[str, str]]:
+    """'Figure 3'!C4:G4, H4 -> [("Figure 3", "C4:G4"), ("", "H4")]"""
+    out, pos = [], 0
+    item = re.compile(r"\s*(?:(?:'((?:[^']|'')+)'|([^\s,;'!]+))!)?([^\s,;!']+)\s*(?:[,;]|\s|$)")
+    s = str(text).strip()
+    while pos < len(s):
+        m = item.match(s, pos)
+        if not m:
+            raise CannotCheck("BAD_CELLS", cells=s)
+        sheet = (m.group(1) or "").replace("''", "'") or (m.group(2) or "")
+        out.append((sheet, m.group(3)))
+        pos = m.end()
+    if not out:
+        raise CannotCheck("BAD_CELLS", cells=s)
+    return out
+
+
+def collect(workbook, sheet: str, cells: str) -> Tuple[List[float], dict]:
+    numbers: List[float] = []
+    ignored = {"text": 0, "numtext": 0, "blank": 0}
+    for own_sheet, ref in split_references(cells):
+        table = find_sheet(workbook, own_sheet or sheet)
+        m = _REF.match(ref)
+        if not m:
+            raise CannotCheck("BAD_CELLS", cells=ref)
+        c1, r1, c2, r2 = m.group(1), m.group(2), m.group(3), m.group(4)
+        if (c2 is None and r1 is None) or (c2 is not None and (r1 is None) != (r2 is None)):
+            raise CannotCheck("BAD_CELLS", cells=ref)
+        a = column_number(c1)
+        b = column_number(c2) if c2 else a
+        a, b = min(a, b), max(a, b)
+        if r1 is None:
+            keys = sorted(k for k in table if a <= k[1] <= b)
+        else:
+            top, bottom = int(r1), int(r2 or r1)
+            top, bottom = min(top, bottom), max(top, bottom)
+            if (bottom - top + 1) * (b - a + 1) > MAX_CELLS:
+                raise CannotCheck("TOO_LARGE", cells=ref)
+            keys = [(r, c) for r in range(top, bottom + 1) for c in range(a, b + 1)]
+        for r, c in keys:
+            kind, value = table.get((r, c), ("blank", ""))
+            if kind == "number":
+                numbers.append(value)
+            elif kind in ("error", "uncached"):
+                code = "ERROR_CELL" if kind == "error" else "UNCACHED"
+                params = {"ref": f"{column_letters(c)}{r}"}
+                if kind == "error":
+                    params["text"] = value
+                raise CannotCheck(code, **params)
+            else:
+                ignored[kind] += 1
+    if not numbers:
+        raise CannotCheck("NO_NUMBERS", cells=str(cells).strip())
+    return numbers, ignored
+
+
+def find_sheet(workbook: Dict[str, dict], name: str) -> dict:
+    wanted = str(name or "").strip()
+    if not wanted:
+        if len(workbook) == 1:
+            return next(iter(workbook.values()))
+        raise CannotCheck("SHEET_NEEDED", sheets=", ".join(workbook))
+    for key, table in workbook.items():
+        if key.strip().lower() == wanted.lower():
+            return table
+    raise CannotCheck("NO_SHEET", sheet=wanted)
+
+
+# ---------------------------------------------------------------- calculations
+
+def calculate(op: str, x: List[float], y: Optional[List[float]] = None) -> float:
+    n = len(x)
+    if op == "value":
+        if n != 1:
+            raise CannotCheck("ONE_CELL", n=n, cells="")
+        return x[0]
+    if op == "count":
+        return float(n)
+    if op == "sum":
+        return math.fsum(x)
+    if op == "mean":
+        return math.fsum(x) / n
+    if op == "min":
+        return min(x)
+    if op == "max":
+        return max(x)
+    if op == "median":
+        s = sorted(x)
+        return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
+    if op in ("sd", "sem"):
+        if n < 2:
+            raise CannotCheck("TWO_VALUES")
+        mean = math.fsum(x) / n
+        sd = math.sqrt(math.fsum((v - mean) ** 2 for v in x) / (n - 1))
+        return sd if op == "sd" else sd / math.sqrt(n)
+    a, b = math.fsum(x), math.fsum(y or [])
+    if b == 0:
+        raise CannotCheck("ZERO_BASE")
+    if op == "ratio":
+        return a / b
+    if op == "percent":
+        return 100 * a / b
+    return 100 * (a - b) / b
+
+
+def agrees(computed: float, published: float, decimals: int) -> bool:
+    slack = 1e-12 * max(abs(computed), abs(published))
+    return abs(computed - published) <= 0.5 * 10.0 ** -decimals + slack
+
+
+def round_like(value: float, decimals: int) -> str:
+    text = _round_like(value, decimals)
+    return text if re.search(r"[1-9]", text) else text.lstrip("-")
+
+
+def _round_like(value: float, decimals: int) -> str:
+    d = Decimal(value)
+    if decimals >= 0:
+        return format(d.quantize(Decimal(1).scaleb(-decimals), ROUND_HALF_UP), "f") if abs(value) < 1e20 else repr(value)
+    unit = Decimal(10) ** -decimals
+    return format((d / unit).quantize(Decimal(1), ROUND_HALF_UP) * unit, "f")
+
+
+def _number_field(text: str, column: str, default: float) -> float:
+    t = str(text or "").strip()
+    if not t:
+        return default
+    try:
+        value = float(t)
+    except ValueError:
+        value = math.nan
+    if not math.isfinite(value) or (column == "decimals" and (value != int(value) or abs(value) > 15)) or (column == "scale" and value == 0):
+        raise CannotCheck("BAD_NUMBER_FIELD", text=t, column=column)
+    return value
+
+
+def check(workbook, claim: Claim, decimal: str = ".") -> Result:
+    """Compare one published number with the value recomputed from its cells."""
+    try:
+        op = (claim.operation or "value").strip().lower().replace(" ", "_").replace("-", "_")
+        if op not in OPERATIONS:
+            raise CannotCheck("BAD_OP", op=op)
+        published, decimals = parse_published(claim.published, decimal)
+        decimals = int(_number_field(claim.decimals, "decimals", decimals))
+        scale = _number_field(claim.scale, "scale", 1.0)
+        x, ignored = collect(workbook, claim.sheet, claim.cells)
+        y = None
+        if op in TWO_RANGES:
+            if not str(claim.of or "").strip():
+                raise CannotCheck("NEED_OF")
+            y, more = collect(workbook, claim.sheet, claim.of)
+            ignored = {k: ignored[k] + more[k] for k in ignored}
+        if op == "value" and len(x) != 1:
+            raise CannotCheck("ONE_CELL", n=len(x), cells=str(claim.cells).strip())
+        computed = calculate(op, x, y) * scale
+    except CannotCheck as stop:
+        return Result(claim, CANNOT_CHECK, notes=[(stop.code, stop.params)])
+
+    notes: List[Tuple[str, dict]] = []
+    unit = 10.0 ** -decimals
+    gap = abs(computed - published)
+    ok = agrees(computed, published, decimals)
+    if ok:
+        if abs(gap - unit / 2) <= 1e-12 * max(abs(computed), abs(published)) + 1e-9 * unit:
+            notes.append(("TIE", {}))
+    else:
+        steps = computed / unit
+        cut = math.trunc(steps + math.copysign(1e-9, steps)) * unit
+        if abs(cut - published) <= 1e-6 * unit + 1e-12 * abs(published):
+            notes.append(("TRUNCATED", {}))
+        elif gap <= unit * (1 + 1e-9):
+            notes.append(("LAST_DIGIT", {}))
+        if computed != 0 and published != 0:
+            if agrees(computed * 100, published, decimals):
+                notes.append(("TIMES_100", {}))
+            if agrees(computed / 100, published, decimals):
+                notes.append(("DIV_100", {}))
+            if agrees(-computed, published, decimals):
+                notes.append(("SIGN", {}))
+        if op in ONE_RANGE:
+            for other in ("mean", "median", "sd", "sem", "sum"):
+                if other != op and len(x) > 1 and agrees(calculate(other, x) * scale, published, decimals):
+                    notes.append(("OTHER_OP", {"op": other}))
+    for key, code in (("text", "TEXT_IGNORED"), ("numtext", "NUMTEXT"), ("blank", "BLANKS")):
+        if ignored[key]:
+            notes.append((code, {"n": ignored[key]}))
+    return Result(claim, MATCH if ok else NO_MATCH, computed, round_like(computed, decimals), len(x), notes)
+
+
+# ---------------------------------------------------------------- numbers in a passage
+
+def extract_numbers(passage: str, decimal: str = ".") -> List[Tuple[str, str]]:
+    """List the numbers in a pasted passage with a few words of context."""
+    text = re.sub(r"\s+", " ", str(passage)).strip()
+    group = r"[,\u00a0\u2009\u202f ]" if decimal == "." else r"[.\u00a0\u2009\u202f ]"
+    pattern = re.compile(
+        rf"(?<![\w.,/])(?:[<>≤≥~≈]\s?)?[-+\u2212]?(?:\d{{1,3}}(?:{group}\d{{3}})+(?!\d)|\d+)(?:{re.escape(decimal)}\d+)?\s?%?(?![\w/]|[.,]\d)")
+    out = []
+    for m in pattern.finditer(text):
+        before = text[max(0, m.start() - 40):m.start()]
+        if len(before) == 40 and " " in before:
+            before = before.split(" ", 1)[1]
+        out.append((m.group(0).strip(), before.strip()))
+    return out

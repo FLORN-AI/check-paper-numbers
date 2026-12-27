@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{csp}}">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+{{links}}{{base}}<style>{{css}}</style>
+<script type="application/ld+json">{{jsonld}}</script>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><b><a href="{{home}}">FLORN AI</a></b><a href="{{guide}}">{{t.guide}}</a><a href="{{other}}" hreflang="{{otherlang}}" lang="{{otherlang}}"{{self}}>{{t.other}}</a></div>
+<h1>{{t.h1}}</h1><p>{{t.intro}}</p></div></header>
+<main class="wrap">
+<noscript><p class="card">{{t.noscript}}</p></noscript>
+<div id="app" hidden>
+<section class="card" id="drop"><h2>{{t.s1}}</h2><p class="hint">{{t.s1hint}}</p>
+<div class="bar mid"><label class="file main">{{t.choose}}<input id="file" type="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt"></label><button type="button" id="example">{{t.example}}</button><p><b id="name"></b></p></div>
+<p class="error" id="error" role="alert"></p>
+<div class="bar"><label id="sheetbox" for="sheet">{{t.sheet}}<select id="sheet"></select></label><label id="csvbox" for="csv">{{t.csvdecimal}}<select id="csv"><option value=".">3.14</option><option value=",">3,14</option></select></label></div>
+<div class="gridbox" tabindex="0" role="region" aria-label="{{t.gridlabel}}"><table class="grid" id="grid"></table></div><p class="hint" id="cut" hidden></p><p class="hint"><span class="mouse">{{t.gridhint}}</span><span class="touch">{{t.touchhint}}</span></p></section>
+<section class="card"><h2>{{t.s2}}</h2>
+<div class="bar"><label for="decimal">{{t.decimal}}<select id="decimal"><option value=".">45,026.72</option><option value=",">45 026,72</option></select></label><button type="button" id="add">{{t.add}}</button></div>
+<details><summary>{{t.passage}}</summary><label for="passage">{{t.passagehint}}</label><textarea id="passage"></textarea><div class="bar"><button type="button" id="read">{{t.read}}</button><p id="found" role="status"></p></div></details>
+<div id="list"></div>
+<p class="total" id="total" role="status"></p><button type="button" id="save">{{t.save}}</button></section>
+</div>
+<section class="text">{{body}}</section>
+</main>
+<footer><div class="wrap">FLORN AI · H INNOV LLC · <a href="mailto:contact@florn.ai">contact@florn.ai</a> · {{t.source}}</div></footer>
+<script type="application/json" id="strings">{{strings}}</script>
+<script>{{js}}</script>
+</body></html>
