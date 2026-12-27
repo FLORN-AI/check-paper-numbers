@@ -7,7 +7,7 @@ from check_paper_numbers.core import OPERATIONS
 rng, root = random.Random(int(sys.argv[1]) if len(sys.argv) > 1 else 1), Path(__file__).parent.parent
 def number():
     k = rng.random()
-    return rng.randint(-50, 200) if k < .3 else round(rng.uniform(-100, 1000), rng.randint(0, 4)) if k < .8 else rng.uniform(-1, 1) * 10 ** rng.randint(-6, 9)
+    return rng.uniform(1, 10) * 10 ** rng.randint(-305, -7) if rng.random() < .08 else rng.randint(-50, 200) if k < .3 else round(rng.uniform(-100, 1000), rng.randint(0, 4)) if k < .8 else rng.uniform(-1, 1) * 10 ** rng.randint(-6, 9)
 def cell():
     k = rng.random()
     return number() if k < .85 else None if k < .9 else rng.choice(["text", "12.5", "1,234", "é & <b>", "0.5%", True])
@@ -16,7 +16,7 @@ def ref():
     k = rng.random()
     return f"{L[a-1]}{r}" if k < .35 else f"{L[a-1]}{r}:{L[b-1]}{s}" if k < .8 else f"{L[a-1]}:{L[a-1]}" if k < .88 else f"{L[a-1]}{r}, ${L[b-1]}${s}" if k < .95 else rng.choice(["A", "1A", "A1:B", "'Sheet 2'!A1", "", "A0"])
 def write(v, d, dec):
-    s = f"{v:,.{d}f}" if rng.random() < .6 else f"{v:.{d}f}" if rng.random() < .8 else f"{v:.{d}e}"
+    s = f"{v:.{d}e}" if 0 < abs(v) < 1e-6 and rng.random() < .8 else f"{v:,.{d}f}" if rng.random() < .6 else f"{v:.{d}f}" if rng.random() < .8 else f"{v:.{d}e}"
     return s.replace(",", "§").replace(".", dec).replace("§", "." if dec == "," else ",") + rng.choice(["", "", "", "%"])
 cases, results, tmp = [], [], Path(tempfile.mkdtemp())
 for w in range(40):
@@ -40,7 +40,7 @@ for w in range(40):
         if first.n > 1 and rng.random() < .15:
             other = check(book, Claim(**{**q, "operation": rng.choice(["mean", "median", "sd", "sem"])})); base = other.computed if other.computed is not None else base
         if rng.random() < .1: base = math.trunc(base * 10 ** d) / 10 ** d
-        q["published"] = write(base, d, dec) if rng.random() < .97 else rng.choice(["<0.05", "n.s.", "", "1.2.3"])
+        q["published"] = write(base, d, dec) if rng.random() < .97 else rng.choice(["<0.05", "n.s.", "", "1.2.3", "1e999", "2e-400"])
         r = check(book, Claim(**q), dec); cases.append([str(path), q, dec]); results.append([r.status, [[c, p] for c, p in r.notes], r.n, r.rounded, r.computed])
 texts = ["".join(rng.choice(["a", " ", "12", "3.5", ",", "045", "%", "\u202f", "(", "−", "/", "é", "1,234", "<", "≥ "]) for _ in range(30)) for _ in range(500)]
 (tmp / "in.json").write_text(json.dumps([cases, texts]))

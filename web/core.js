@@ -3,7 +3,7 @@ const CPN = (() => {
   'use strict';
   const MATCH = 'match', NO_MATCH = 'no match', CANNOT = 'cannot check';
   const ONE = ['value', 'mean', 'sum', 'median', 'sd', 'sem', 'min', 'max', 'count'], TWO = ['percent', 'percent_change', 'ratio'];
-  const MAX_CELLS = 2000000, MAX_PART = 400000000;
+  const MAX_CELLS = 2000000, MAX_PART = 400000000, MAX_EXPONENT = 307;
   class Cannot extends Error { constructor(code, params = {}) { super(code); this.code = code; this.params = params; } }
   class Unreadable extends Error { constructor(code) { super(code); this.code = code; } }
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -20,7 +20,9 @@ const CPN = (() => {
     m = new RegExp(`^([-+]?)(\\d+|\\d{1,3}(?:${g}\\d{3})+)(?:${p}(\\d+))?$`).exec(t) || new RegExp(`^([-+]?)()${p}(\\d+)$`).exec(t);
     if (!m) throw new Cannot('NOT_A_NUMBER', { text: raw, decimal });
     const frac = m[3] || '';
-    return { value: Number(`${m[1]}${m[2].replace(/\D/g, '') || '0'}.${frac || '0'}e${exponent}`), decimals: frac.length - exponent };
+    const value = Number(`${m[1]}${m[2].replace(/\D/g, '') || '0'}.${frac || '0'}e${exponent}`), decimals = frac.length - exponent;
+    if (!Number.isFinite(value) || Math.abs(decimals) > MAX_EXPONENT) throw new Cannot('OUT_OF_RANGE');
+    return { value, decimals };
   }
 
   const colNumber = s => [...s.toUpperCase()].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
@@ -89,7 +91,9 @@ const CPN = (() => {
       case 'median': { const s = [...x].sort((a, b) => a - b), h = n >> 1; return n % 2 ? s[h] : (s[h - 1] + s[h]) / 2; }
       case 'sd': case 'sem': {
         if (n < 2) throw new Cannot('TWO_VALUES');
-        const mean = fsum(x) / n, sd = Math.sqrt(fsum(x.map(v => (v - mean) ** 2)) / (n - 1));
+        const mean = fsum(x) / n, far = x.reduce((m, v) => Math.max(m, Math.abs(v - mean)), 0);
+        if (far > 0 && far < 1e-150) throw new Cannot('OUT_OF_RANGE');  // its square would vanish
+        const sd = Math.sqrt(fsum(x.map(v => (v - mean) ** 2)) / (n - 1));
         return op === 'sd' ? sd : sd / Math.sqrt(n);
       }
     }
@@ -108,6 +112,11 @@ const CPN = (() => {
     else if (op !== 'sum') size = op === 'count' ? n : top();
     return size * Number.EPSILON;
   }
+  function evaluate(op, x, y, scale) {
+    const computed = calculate(op, x, y) * scale, noise = roundingNoise(op, x, y) * Math.abs(scale);
+    if (!Number.isFinite(computed) || !Number.isFinite(noise)) throw new Cannot('OUT_OF_RANGE');
+    return { computed, noise };
+  }
   // The printed digits alone set the precision; arithmetic error only serves to recognise a result that falls halfway.
   function compare(c, p, d, noise, exact = false) {
     const unit = 10 ** -d, beyond = Math.abs(c - p) - unit / 2;
@@ -117,9 +126,14 @@ const CPN = (() => {
   }
   const agrees = (...a) => ['yes', 'tie'].includes(compare(...a));
 
+  // A tiny value, such as a p-value, with the printed number of digits (15 at most).
+  function scientific(v, d) {
+    const short = v.toExponential(), digits = Math.min(Number(short.split('e')[1]) + d, 14);
+    return digits >= 0 ? v.toExponential(digits) : digits === -1 && short.replace('-', '')[0] >= '5' ? `${v < 0 ? '-' : ''}1e-${d}` : '0';
+  }
   function roundLike(v, d) { const s = roundRaw(v, d); return /[1-9]/.test(s) ? s : s.replace('-', ''); }
   function roundRaw(v, d) {
-    if (d >= 0) return Math.abs(v) < 1e20 ? v.toFixed(d) : String(v);
+    if (d >= 0) return Math.abs(v) >= 1e20 ? String(v) : d <= 20 ? v.toFixed(d) : v !== 0 && Math.abs(v) < 1e-6 ? scientific(v, d) : v.toFixed(15);
     const u = 10n ** BigInt(-d), neg = v < 0, n = BigInt(Math.trunc(Math.abs(v)));
     const q = (n * 2n + u) / (2n * u) * u;
     return (neg ? '-' : '') + q.toString();
@@ -148,8 +162,7 @@ const CPN = (() => {
         for (const k in ignored) ignored[k] += more.ignored[k];
       }
       if (op === 'value' && x.length !== 1) throw new Cannot('ONE_CELL', { n: x.length, cells: String(claim.cells).trim() });
-      computed = calculate(op, x, y) * scale;
-      noise = roundingNoise(op, x, y) * Math.abs(scale);
+      ({ computed, noise } = evaluate(op, x, y, scale));
       answer = compare(computed, published, decimals, noise, ['value', 'min', 'max', 'count'].includes(op) && scale === 1);
       if (answer === 'unknown') throw new Cannot('TOO_PRECISE');
     } catch (e) {
@@ -168,8 +181,11 @@ const CPN = (() => {
         if (agrees(computed / 100, published, decimals, noise / 100)) notes.push(['DIV_100', {}]);
         if (agrees(-computed, published, decimals, noise)) notes.push(['SIGN', {}]);
       }
-      if (ONE.includes(op) && x.length > 1) for (const o of ['mean', 'median', 'sd', 'sem', 'sum'])
-        if (o !== op && agrees(calculate(o, x) * scale, published, decimals, roundingNoise(o, x) * Math.abs(scale))) notes.push(['OTHER_OP', { op: o }]);
+      if (ONE.includes(op) && x.length > 1) for (const o of ['mean', 'median', 'sd', 'sem', 'sum']) {
+        if (o === op) continue;
+        let other; try { other = evaluate(o, x, null, scale); } catch (e) { if (e instanceof Cannot) continue; throw e; }
+        if (agrees(other.computed, published, decimals, other.noise)) notes.push(['OTHER_OP', { op: o }]);
+      }
     }
     for (const [k, c] of [['text', 'TEXT_IGNORED'], ['numtext', 'NUMTEXT'], ['blank', 'BLANKS']]) if (ignored[k]) notes.push([c, { n: ignored[k] }]);
     return { claim, status: ok ? MATCH : NO_MATCH, computed, rounded: roundLike(computed, decimals), n: x.length, notes };

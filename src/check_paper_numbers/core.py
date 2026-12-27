@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass, field
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import Dict, List, Optional, Tuple
 
 MATCH, NO_MATCH, CANNOT_CHECK = "match", "no match", "cannot check"
@@ -36,6 +36,7 @@ MESSAGES = {
     "TWO_VALUES": "at least two numbers are needed",
     "ZERO_BASE": "the reference value is zero",
     "TOO_PRECISE": "too many printed digits: spreadsheet arithmetic cannot settle the last one",
+    "OUT_OF_RANGE": "a number here is too large or too small for spreadsheet arithmetic",
     "TOO_LARGE": "the range {cells} is too large",
     "TIE": "the result falls exactly halfway: both roundings are accepted",
     "TRUNCATED": "the published number looks truncated instead of rounded",
@@ -91,6 +92,7 @@ def message(code: str, params: dict) -> str:
 # ---------------------------------------------------------------- published numbers
 
 SPACES = " \u00a0\u2009\u202f"
+MAX_EXPONENT = 307  # beyond, a double overflows or loses digits
 _SCI = re.compile(r"^(.*?)\s*(?:[eE]|[×x*·]\s*10\s*\^?)\s*([-+]?\d{1,3})$")
 
 
@@ -116,7 +118,10 @@ def parse_published(text: str, decimal: str = ".") -> Tuple[float, int]:
         m = m2
     sign, whole, frac = m.group(1), re.sub(r"\D", "", m.group(2)) or "0", m.group(3) or ""
     value = float(f"{sign}{whole}.{frac or '0'}e{exponent}")
-    return value, len(frac) - exponent
+    decimals = len(frac) - exponent
+    if not math.isfinite(value) or abs(decimals) > MAX_EXPONENT:
+        raise CannotCheck("OUT_OF_RANGE")
+    return value, decimals
 
 
 # ---------------------------------------------------------------- cell references
@@ -233,6 +238,8 @@ def calculate(op: str, x: List[float], y: Optional[List[float]] = None) -> float
         if n < 2:
             raise CannotCheck("TWO_VALUES")
         mean = math.fsum(x) / n
+        if 0 < max(abs(v - mean) for v in x) < 1e-150:  # its square would vanish
+            raise CannotCheck("OUT_OF_RANGE")
         sd = math.sqrt(math.fsum((v - mean) ** 2 for v in x) / (n - 1))
         return sd if op == "sd" else sd / math.sqrt(n)
     a, b = math.fsum(x), math.fsum(y or [])
@@ -247,17 +254,28 @@ def calculate(op: str, x: List[float], y: Optional[List[float]] = None) -> float
 
 def rounding_noise(op: str, x: List[float], y: Optional[List[float]] = None) -> float:
     """Scale of the floating-point error in calculate(). It depends on the cells, not on the result."""
-    n, size = len(x), math.fsum(map(abs, x))
+    n = len(x)
     if op in TWO_RANGES:
         a, b, other = math.fsum(x), math.fsum(y), math.fsum(map(abs, y))
-        size = (size + other + abs(a / b) * other) / abs(b) * (1 if op == "ratio" else 100)
+        size = (math.fsum(map(abs, x)) + other + abs(a / b) * other) / abs(b) * (1 if op == "ratio" else 100)
     elif op in ("sd", "sem"):
         size = max(map(abs, x)) / (math.sqrt(n) if op == "sem" else 1)
-    elif op == "mean":
-        size /= n
-    elif op != "sum":
+    elif op in ("sum", "mean"):
+        size = math.fsum(map(abs, x)) / (n if op == "mean" else 1)
+    else:
         size = n if op == "count" else max(map(abs, x))
     return size * 2.0 ** -52
+
+
+def evaluate(op: str, x: List[float], y: Optional[List[float]], scale: float) -> Tuple[float, float]:
+    """The scaled result and its noise."""
+    try:
+        computed, noise = calculate(op, x, y) * scale, rounding_noise(op, x, y) * abs(scale)
+    except OverflowError:
+        raise CannotCheck("OUT_OF_RANGE") from None
+    if not math.isfinite(computed) or not math.isfinite(noise):
+        raise CannotCheck("OUT_OF_RANGE")
+    return computed, noise
 
 
 def compare(computed: float, published: float, decimals: int, noise: float, exact: bool = False) -> str:
@@ -285,11 +303,29 @@ def round_like(value: float, decimals: int) -> str:
 
 
 def _round_like(value: float, decimals: int) -> str:
-    d = Decimal(value)
-    if decimals >= 0:
-        return format(d.quantize(Decimal(1).scaleb(-decimals), ROUND_HALF_UP), "f") if abs(value) < 1e20 else repr(value)
-    unit = Decimal(10) ** -decimals
-    return format((d / unit).quantize(Decimal(1), ROUND_HALF_UP) * unit, "f")
+    with localcontext() as context:
+        context.prec = 1500
+        d = Decimal(value)
+        if decimals < 0:
+            unit = Decimal(10) ** -decimals
+            return format((d / unit).quantize(Decimal(1), ROUND_HALF_UP) * unit, "f")
+        if abs(value) >= 1e20:
+            return repr(value)
+        if decimals > 20:
+            if 0 < abs(value) < 1e-6:
+                return _scientific(value, decimals)
+            decimals = 15
+        return format(d.quantize(Decimal(1).scaleb(-decimals), ROUND_HALF_UP), "f")
+
+
+def _scientific(value: float, decimals: int) -> str:
+    """A tiny value, such as a p-value, with the printed number of digits (15 at most)."""
+    short = Decimal(repr(value))
+    digits = min(short.adjusted() + decimals, 14)
+    if digits < 0:
+        q = short.quantize(Decimal(1).scaleb(-decimals), ROUND_HALF_UP)
+        return format(q, "e") if q else "0"
+    return format(Decimal(value).quantize(Decimal(1).scaleb(short.adjusted() - digits), ROUND_HALF_UP), f".{digits}e")
 
 
 def _number_field(text: str, column: str, default: float) -> float:
@@ -323,8 +359,7 @@ def check(workbook, claim: Claim, decimal: str = ".") -> Result:
             ignored = {k: ignored[k] + more[k] for k in ignored}
         if op == "value" and len(x) != 1:
             raise CannotCheck("ONE_CELL", n=len(x), cells=str(claim.cells).strip())
-        computed = calculate(op, x, y) * scale
-        noise = rounding_noise(op, x, y) * abs(scale)
+        computed, noise = evaluate(op, x, y, scale)
         answer = compare(computed, published, decimals, noise, op in ("value", "min", "max", "count") and scale == 1)
         if answer == "unknown":
             raise CannotCheck("TOO_PRECISE")
@@ -340,7 +375,7 @@ def check(workbook, claim: Claim, decimal: str = ".") -> Result:
             notes.append(("TIE", {}))
     else:
         steps = computed / unit
-        cut = math.trunc(steps + math.copysign(1e-9, steps)) * unit
+        cut = math.trunc(steps + math.copysign(1e-9, steps)) * unit if math.isfinite(steps) else steps
         if abs(cut - published) <= 0.01 * unit:
             notes.append(("TRUNCATED", {}))
         elif gap <= unit + min(16 * noise, 0.01 * unit) + 1e-9 * unit:
@@ -354,7 +389,13 @@ def check(workbook, claim: Claim, decimal: str = ".") -> Result:
                 notes.append(("SIGN", {}))
         if op in ONE_RANGE:
             for other in ("mean", "median", "sd", "sem", "sum"):
-                if other != op and len(x) > 1 and agrees(calculate(other, x) * scale, published, decimals, rounding_noise(other, x) * abs(scale)):
+                if other == op or len(x) < 2:
+                    continue
+                try:
+                    value, its_noise = evaluate(other, x, None, scale)
+                except CannotCheck:
+                    continue
+                if agrees(value, published, decimals, its_noise):
                     notes.append(("OTHER_OP", {"op": other}))
     for key, code in (("text", "TEXT_IGNORED"), ("numtext", "NUMTEXT"), ("blank", "BLANKS")):
         if ignored[key]:

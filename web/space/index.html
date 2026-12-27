@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DISFl0WzIsGDfllvpT9Xt3gkbvgq4gKpsFaPCTgkvqY='; style-src 'sha256-QkR0pohHpEEADch9WuPErWpcIsVDVBp4xynAqohC34w='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QboLw/5ELyMcZzBRUzh2DQaWB5t71olwaqrdemsB+Ys='; style-src 'sha256-QkR0pohHpEEADch9WuPErWpcIsVDVBp4xynAqohC34w='; base-uri 'none'; form-action 'none'">
 <title>Check paper numbers against Excel, free | FLORN AI</title>
 <meta name="description" content="Recompute the numbers of a research paper from its Excel or CSV source data. Free, no account, and the file stays in your browser.">
 <base target="_blank">
@@ -63,13 +63,13 @@ details{margin:.6rem 0}summary{cursor:pointer;font-weight:600;padding:.4rem 0}.t
 <p class="hint">Example data: Broz et al., <a href="https://doi.org/10.1038/s41467-024-46504-4">Nature Communications, 2024</a>, CC BY 4.0. The third line is an error we added.</p></section>
 </main>
 <footer><div class="wrap">FLORN AI · H INNOV LLC · <a href="mailto:contact@florn.ai">contact@florn.ai</a> · Code under the MIT License</div></footer>
-<script type="application/json" id="strings">{"point": ".", "group": ",", "fill": "Give a published number and its cells.", "recomputed": "Recomputed: {value} (unrounded {full}, numbers used: {n})", "total": "Match: {ok} · No match: {bad} · Cannot check: {wait}", "status": {"ok": "Match", "bad": "No match", "wait": "Cannot check"}, "published": "Published number", "cells": "Cells, such as C4:G4", "cells2": "Cells of the part", "of": "Cells of the whole or reference", "operation": "Calculation", "remove": "Remove", "more": "Label and scale", "label": "Label", "scale": "Multiply the result", "cut": "Preview of the first {rows} rows and {cols} columns. The file goes to row {maxR} and column {last}. Type a reference to use the rest.", "found": "Numbers found: {n}", "filename": "paper-numbers-check.csv", "columns": ["Label", "Published", "Sheet", "Cells", "Calculation", "Second range", "Result", "Recomputed", "Unrounded", "Numbers used", "Notes"], "ops": {"value": "Value of one cell", "mean": "Mean", "sum": "Sum", "median": "Median", "sd": "Standard deviation (sample)", "sem": "Standard error of the mean", "min": "Minimum", "max": "Maximum", "count": "Count of numbers", "percent": "Percentage: part ÷ whole", "percent_change": "Percentage change", "ratio": "Ratio"}, "files": {"BAD_XLSX": "This file cannot be read as an Excel workbook.", "NO_SHEETS": "No worksheet found in this file.", "TOO_BIG": "This file is too large for the browser version.", "OLD_XLS": "Old .xls or password-protected file. Save it as .xlsx, without a password.", "OLD_BROWSER": "This browser is too old to open .xlsx files. CSV files still work."}, "notes": {"NOT_A_NUMBER": "“{text}” does not follow the number format chosen above.", "INEQUALITY": "“{text}” is a bound or an approximation, not an exact number.", "SHEET_NEEDED": "Choose a sheet.", "NO_SHEET": "No sheet is named “{sheet}”.", "BAD_CELLS": "The reference “{cells}” cannot be read. Write it like C4:G4.", "BAD_OP": "Unknown calculation.", "BAD_NUMBER_FIELD": "“{text}” is not valid here.", "NEED_OF": "This calculation needs a second range.", "NO_NUMBERS": "There is no number in {cells}.", "ERROR_CELL": "{ref} contains an error ({text}).", "UNCACHED": "{ref} holds a formula that was never calculated. Open the file in Excel, save it and try again.", "ONE_CELL": "{cells} holds {n} numbers. Give one cell, or choose mean, sum or another calculation.", "TWO_VALUES": "At least two numbers are needed.", "ZERO_BASE": "The reference value is zero.", "TOO_PRECISE": "Too many printed digits: spreadsheet arithmetic cannot settle the last one.", "TOO_LARGE": "The range {cells} is too large.", "TIE": "The result falls exactly halfway, so both roundings are accepted.", "TRUNCATED": "The published number looks truncated instead of rounded.", "LAST_DIGIT": "The gap is at most one unit in the last printed digit.", "TIMES_100": "It matches after multiplying by 100. The cells may hold a fraction: see “Label and scale”.", "DIV_100": "It matches after dividing by 100: see “Label and scale”.", "SIGN": "It matches with the opposite sign.", "OTHER_OP": "Another calculation on the same cells gives this number: {name}.", "TEXT_IGNORED": "Text cells ignored: {n}.", "NUMTEXT": "Numbers stored as text and ignored, as Excel does: {n}.", "BLANKS": "Blank cells in the range: {n}."}, "example": {"name": "Example: Figure 3a, Broz et al., Nature Communications, 2024", "cells": [[4, 2, "Ccne1+"], [4, 3, 49812.8], [4, 4, 50073.6], [4, 5, 25579.2], [4, 6, 49572], [4, 7, 50096], [5, 2, "Vgll3+"], [5, 3, 149760], [5, 4, 99622.4], [5, 5, 30456], [5, 6, 36294], [5, 7, 24840]], "claims": [{"published": "45,027", "cells": "C4:G4", "label": "Ccne1+, printed in the paper"}, {"published": "68,194", "cells": "C5:G5", "label": "Vgll3+, printed in the paper"}, {"published": "45,026", "cells": "C4:G4", "label": "Typing error added for this example"}]}}</script>
+<script type="application/json" id="strings">{"point": ".", "group": ",", "fill": "Give a published number and its cells.", "recomputed": "Recomputed: {value} (unrounded {full}, numbers used: {n})", "total": "Match: {ok} · No match: {bad} · Cannot check: {wait}", "status": {"ok": "Match", "bad": "No match", "wait": "Cannot check"}, "published": "Published number", "cells": "Cells, such as C4:G4", "cells2": "Cells of the part", "of": "Cells of the whole or reference", "operation": "Calculation", "remove": "Remove", "more": "Label and scale", "label": "Label", "scale": "Multiply the result", "cut": "Preview of the first {rows} rows and {cols} columns. The file goes to row {maxR} and column {last}. Type a reference to use the rest.", "found": "Numbers found: {n}", "filename": "paper-numbers-check.csv", "columns": ["Label", "Published", "Sheet", "Cells", "Calculation", "Second range", "Result", "Recomputed", "Unrounded", "Numbers used", "Notes"], "ops": {"value": "Value of one cell", "mean": "Mean", "sum": "Sum", "median": "Median", "sd": "Standard deviation (sample)", "sem": "Standard error of the mean", "min": "Minimum", "max": "Maximum", "count": "Count of numbers", "percent": "Percentage: part ÷ whole", "percent_change": "Percentage change", "ratio": "Ratio"}, "files": {"BAD_XLSX": "This file cannot be read as an Excel workbook.", "NO_SHEETS": "No worksheet found in this file.", "TOO_BIG": "This file is too large for the browser version.", "OLD_XLS": "Old .xls or password-protected file. Save it as .xlsx, without a password.", "OLD_BROWSER": "This browser is too old to open .xlsx files. CSV files still work."}, "notes": {"NOT_A_NUMBER": "“{text}” does not follow the number format chosen above.", "INEQUALITY": "“{text}” is a bound or an approximation, not an exact number.", "SHEET_NEEDED": "Choose a sheet.", "NO_SHEET": "No sheet is named “{sheet}”.", "BAD_CELLS": "The reference “{cells}” cannot be read. Write it like C4:G4.", "BAD_OP": "Unknown calculation.", "BAD_NUMBER_FIELD": "“{text}” is not valid here.", "NEED_OF": "This calculation needs a second range.", "NO_NUMBERS": "There is no number in {cells}.", "ERROR_CELL": "{ref} contains an error ({text}).", "UNCACHED": "{ref} holds a formula that was never calculated. Open the file in Excel, save it and try again.", "ONE_CELL": "{cells} holds {n} numbers. Give one cell, or choose mean, sum or another calculation.", "TWO_VALUES": "At least two numbers are needed.", "ZERO_BASE": "The reference value is zero.", "TOO_PRECISE": "Too many printed digits: spreadsheet arithmetic cannot settle the last one.", "OUT_OF_RANGE": "A number here is too large or too small for spreadsheet arithmetic.", "TOO_LARGE": "The range {cells} is too large.", "TIE": "The result falls exactly halfway, so both roundings are accepted.", "TRUNCATED": "The published number looks truncated instead of rounded.", "LAST_DIGIT": "The gap is at most one unit in the last printed digit.", "TIMES_100": "It matches after multiplying by 100. The cells may hold a fraction: see “Label and scale”.", "DIV_100": "It matches after dividing by 100: see “Label and scale”.", "SIGN": "It matches with the opposite sign.", "OTHER_OP": "Another calculation on the same cells gives this number: {name}.", "TEXT_IGNORED": "Text cells ignored: {n}.", "NUMTEXT": "Numbers stored as text and ignored, as Excel does: {n}.", "BLANKS": "Blank cells in the range: {n}."}, "example": {"name": "Example: Figure 3a, Broz et al., Nature Communications, 2024", "cells": [[4, 2, "Ccne1+"], [4, 3, 49812.8], [4, 4, 50073.6], [4, 5, 25579.2], [4, 6, 49572], [4, 7, 50096], [5, 2, "Vgll3+"], [5, 3, 149760], [5, 4, 99622.4], [5, 5, 30456], [5, 6, 36294], [5, 7, 24840]], "claims": [{"published": "45,027", "cells": "C4:G4", "label": "Ccne1+, printed in the paper"}, {"published": "68,194", "cells": "C5:G5", "label": "Vgll3+, printed in the paper"}, {"published": "45,026", "cells": "C4:G4", "label": "Typing error added for this example"}]}}</script>
 <script>/* check-paper-numbers, browser version. MIT License, H INNOV LLC (FLORN AI). Same rules as the Python package. */
 const CPN = (() => {
   'use strict';
   const MATCH = 'match', NO_MATCH = 'no match', CANNOT = 'cannot check';
   const ONE = ['value', 'mean', 'sum', 'median', 'sd', 'sem', 'min', 'max', 'count'], TWO = ['percent', 'percent_change', 'ratio'];
-  const MAX_CELLS = 2000000, MAX_PART = 400000000;
+  const MAX_CELLS = 2000000, MAX_PART = 400000000, MAX_EXPONENT = 307;
   class Cannot extends Error { constructor(code, params = {}) { super(code); this.code = code; this.params = params; } }
   class Unreadable extends Error { constructor(code) { super(code); this.code = code; } }
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -86,7 +86,9 @@ const CPN = (() => {
     m = new RegExp(`^([-+]?)(\\d+|\\d{1,3}(?:${g}\\d{3})+)(?:${p}(\\d+))?$`).exec(t) || new RegExp(`^([-+]?)()${p}(\\d+)$`).exec(t);
     if (!m) throw new Cannot('NOT_A_NUMBER', { text: raw, decimal });
     const frac = m[3] || '';
-    return { value: Number(`${m[1]}${m[2].replace(/\D/g, '') || '0'}.${frac || '0'}e${exponent}`), decimals: frac.length - exponent };
+    const value = Number(`${m[1]}${m[2].replace(/\D/g, '') || '0'}.${frac || '0'}e${exponent}`), decimals = frac.length - exponent;
+    if (!Number.isFinite(value) || Math.abs(decimals) > MAX_EXPONENT) throw new Cannot('OUT_OF_RANGE');
+    return { value, decimals };
   }
 
   const colNumber = s => [...s.toUpperCase()].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
@@ -155,7 +157,9 @@ const CPN = (() => {
       case 'median': { const s = [...x].sort((a, b) => a - b), h = n >> 1; return n % 2 ? s[h] : (s[h - 1] + s[h]) / 2; }
       case 'sd': case 'sem': {
         if (n < 2) throw new Cannot('TWO_VALUES');
-        const mean = fsum(x) / n, sd = Math.sqrt(fsum(x.map(v => (v - mean) ** 2)) / (n - 1));
+        const mean = fsum(x) / n, far = x.reduce((m, v) => Math.max(m, Math.abs(v - mean)), 0);
+        if (far > 0 && far < 1e-150) throw new Cannot('OUT_OF_RANGE');  // its square would vanish
+        const sd = Math.sqrt(fsum(x.map(v => (v - mean) ** 2)) / (n - 1));
         return op === 'sd' ? sd : sd / Math.sqrt(n);
       }
     }
@@ -174,6 +178,11 @@ const CPN = (() => {
     else if (op !== 'sum') size = op === 'count' ? n : top();
     return size * Number.EPSILON;
   }
+  function evaluate(op, x, y, scale) {
+    const computed = calculate(op, x, y) * scale, noise = roundingNoise(op, x, y) * Math.abs(scale);
+    if (!Number.isFinite(computed) || !Number.isFinite(noise)) throw new Cannot('OUT_OF_RANGE');
+    return { computed, noise };
+  }
   // The printed digits alone set the precision; arithmetic error only serves to recognise a result that falls halfway.
   function compare(c, p, d, noise, exact = false) {
     const unit = 10 ** -d, beyond = Math.abs(c - p) - unit / 2;
@@ -183,9 +192,14 @@ const CPN = (() => {
   }
   const agrees = (...a) => ['yes', 'tie'].includes(compare(...a));
 
+  // A tiny value, such as a p-value, with the printed number of digits (15 at most).
+  function scientific(v, d) {
+    const short = v.toExponential(), digits = Math.min(Number(short.split('e')[1]) + d, 14);
+    return digits >= 0 ? v.toExponential(digits) : digits === -1 && short.replace('-', '')[0] >= '5' ? `${v < 0 ? '-' : ''}1e-${d}` : '0';
+  }
   function roundLike(v, d) { const s = roundRaw(v, d); return /[1-9]/.test(s) ? s : s.replace('-', ''); }
   function roundRaw(v, d) {
-    if (d >= 0) return Math.abs(v) < 1e20 ? v.toFixed(d) : String(v);
+    if (d >= 0) return Math.abs(v) >= 1e20 ? String(v) : d <= 20 ? v.toFixed(d) : v !== 0 && Math.abs(v) < 1e-6 ? scientific(v, d) : v.toFixed(15);
     const u = 10n ** BigInt(-d), neg = v < 0, n = BigInt(Math.trunc(Math.abs(v)));
     const q = (n * 2n + u) / (2n * u) * u;
     return (neg ? '-' : '') + q.toString();
@@ -214,8 +228,7 @@ const CPN = (() => {
         for (const k in ignored) ignored[k] += more.ignored[k];
       }
       if (op === 'value' && x.length !== 1) throw new Cannot('ONE_CELL', { n: x.length, cells: String(claim.cells).trim() });
-      computed = calculate(op, x, y) * scale;
-      noise = roundingNoise(op, x, y) * Math.abs(scale);
+      ({ computed, noise } = evaluate(op, x, y, scale));
       answer = compare(computed, published, decimals, noise, ['value', 'min', 'max', 'count'].includes(op) && scale === 1);
       if (answer === 'unknown') throw new Cannot('TOO_PRECISE');
     } catch (e) {
@@ -234,8 +247,11 @@ const CPN = (() => {
         if (agrees(computed / 100, published, decimals, noise / 100)) notes.push(['DIV_100', {}]);
         if (agrees(-computed, published, decimals, noise)) notes.push(['SIGN', {}]);
       }
-      if (ONE.includes(op) && x.length > 1) for (const o of ['mean', 'median', 'sd', 'sem', 'sum'])
-        if (o !== op && agrees(calculate(o, x) * scale, published, decimals, roundingNoise(o, x) * Math.abs(scale))) notes.push(['OTHER_OP', { op: o }]);
+      if (ONE.includes(op) && x.length > 1) for (const o of ['mean', 'median', 'sd', 'sem', 'sum']) {
+        if (o === op) continue;
+        let other; try { other = evaluate(o, x, null, scale); } catch (e) { if (e instanceof Cannot) continue; throw e; }
+        if (agrees(other.computed, published, decimals, other.noise)) notes.push(['OTHER_OP', { op: o }]);
+      }
     }
     for (const [k, c] of [['text', 'TEXT_IGNORED'], ['numtext', 'NUMTEXT'], ['blank', 'BLANKS']]) if (ignored[k]) notes.push([c, { n: ignored[k] }]);
     return { claim, status: ok ? MATCH : NO_MATCH, computed, rounded: roundLike(computed, decimals), n: x.length, notes };
@@ -419,7 +435,7 @@ const CPN = (() => {
 
   function status(c) {
     if (!c.published.trim()) return null;
-    if (!c.cells.trim()) { const r = CPN.check(book, claimOf(c), decimal()); return ['INEQUALITY', 'NOT_A_NUMBER'].includes(r.notes[0][0]) ? r : null; }
+    if (!c.cells.trim()) { const r = CPN.check(book, claimOf(c), decimal()); return ['INEQUALITY', 'NOT_A_NUMBER', 'OUT_OF_RANGE'].includes(r.notes[0][0]) ? r : null; }
     return CPN.check(book, claimOf(c), decimal());
   }
   function paint(i) {
@@ -434,7 +450,7 @@ const CPN = (() => {
     }
     summary();
   }
-  const show = s => { if (/e/.test(s)) return s; const [a, b] = s.split('.'); const g = a.replace(/\B(?=(\d{3})+$)/g, T.group); return b ? g + T.point + b : g; };
+  const show = s => { if (/e/.test(s)) return s.replace('.', T.point); const [a, b] = s.split('.'); const g = a.replace(/\B(?=(\d{3})+$)/g, T.group); return b ? g + T.point + b : g; };
   function summary() {
     const n = { ok: 0, bad: 0, wait: 0 };
     for (const c of claims) for (const k in n) if (c.out.classList.contains(k)) n[k]++;

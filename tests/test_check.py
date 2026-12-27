@@ -75,6 +75,22 @@ class Checks(unittest.TestCase):
         ask = lambda published: check(book, Claim(published=published, cells="A1:C1", operation="sd")).status
         self.assertEqual([ask(p) for p in ("0.10", "0.11", "0.10000000")], ["match", "no match", "cannot check"])
 
+    def test_tiny_and_huge_numbers(self):
+        def one(cell, published, **more):
+            r = check({"S": {(1, 1): ("number", cell)}}, Claim(published=published, cells="A1", **more))
+            return r.status, r.rounded or r.notes[0][0]
+        for cell, published, expected in [
+                (3.24e-120, "3.2e-120", ("match", "3.2e-120")), (4.1e-120, "3.2 × 10^-120", ("no match", "4.1e-120")), (9.97e-31, "1.0e-30", ("match", "1e-30")),
+                (5.0, "3.2e-120", ("no match", "5.000000000000000")), (0.04, "3.2e-30", ("no match", "0.040000000000000")), (6e-122, "0.1e-120", ("match", "1e-121")),
+                (3.2e-130, "3.2e-120", ("no match", "0")), (1.5e-305, "1.5e-305", ("match", "1.5e-305")), (5.0, "1e22", ("no match", "0")), (1e300, "1e300", ("match", "1" + "0" * 300))]:
+            self.assertEqual(one(cell, published), expected, (cell, published))
+        for published in ("1e999", "-1e999", "1e-999", "1e-308", "9" * 400, "0." + "0" * 400 + "1"):
+            self.assertEqual(one(5.0, published), ("cannot check", "OUT_OF_RANGE"), published)
+        self.assertEqual(one(1e300, "5", scale="1e300"), ("cannot check", "OUT_OF_RANGE"))
+        book = {"S": {(1, 1): ("number", 1e308), (1, 2): ("number", 1e308), (1, 3): ("number", 1.5e308), (2, 1): ("number", 1e-170), (2, 2): ("number", 3e-170)}}
+        for op, cells, expected in [("mean", "A1:C1", "cannot check"), ("sd", "A1:C1", "cannot check"), ("sd", "A2:B2", "cannot check"), ("max", "A1:C1", "no match")]:
+            self.assertEqual(check(book, Claim(published="5", cells=cells, operation=op)).status, expected, op)
+
     def test_hints(self):
         self.assertIn("OTHER_OP", run("8.82", "B1:D1", "sd")[1])
         self.assertIn("TIMES_100", run("10.5", "B2")[1])

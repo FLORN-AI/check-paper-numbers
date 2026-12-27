@@ -10,7 +10,7 @@
 
   function status(c) {
     if (!c.published.trim()) return null;
-    if (!c.cells.trim()) { const r = CPN.check(book, claimOf(c), decimal()); return ['INEQUALITY', 'NOT_A_NUMBER'].includes(r.notes[0][0]) ? r : null; }
+    if (!c.cells.trim()) { const r = CPN.check(book, claimOf(c), decimal()); return ['INEQUALITY', 'NOT_A_NUMBER', 'OUT_OF_RANGE'].includes(r.notes[0][0]) ? r : null; }
     return CPN.check(book, claimOf(c), decimal());
   }
   function paint(i) {
@@ -25,7 +25,7 @@
     }
     summary();
   }
-  const show = s => { if (/e/.test(s)) return s; const [a, b] = s.split('.'); const g = a.replace(/\B(?=(\d{3})+$)/g, T.group); return b ? g + T.point + b : g; };
+  const show = s => { if (/e/.test(s)) return s.replace('.', T.point); const [a, b] = s.split('.'); const g = a.replace(/\B(?=(\d{3})+$)/g, T.group); return b ? g + T.point + b : g; };
   function summary() {
     const n = { ok: 0, bad: 0, wait: 0 };
     for (const c of claims) for (const k in n) if (c.out.classList.contains(k)) n[k]++;
