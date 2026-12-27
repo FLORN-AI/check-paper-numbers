@@ -56,6 +56,25 @@ class Checks(unittest.TestCase):
         self.assertEqual(run("23.2", "B1:D1", "mean")[0], "no match")
         self.assertEqual(run("15.27", "B1:D1", "sd")[:2], ("no match", ["TRUNCATED"]))
 
+    def test_long_numbers(self):
+        def one(cell, published, **more):
+            r = check({"S": {(1, 1): ("number", cell)}}, Claim(published=published, cells="A1", **more))
+            return r.status, [code for code, _ in r.notes]
+        for cell, published, more in [(1000000000001.0, "1000000000000", {}), (1000000000000.0, "1000000000001", {}), (-1000000000001.0, "-1,000,000,000,000", {}),
+                                      (49572.0, "49572.00000001", {}), (49572.00000001, "49572", {"decimals": "8"}), (123456789012345.0, "123456789012344", {})]:
+            self.assertEqual(one(cell, published, **more), ("no match", ["LAST_DIGIT"]), (cell, published))
+        for cell, published in [(1000000000001.0, "1000000000001"), (49572.00000001, "49572.00000001"), (999999999999999.0, "999999999999999"), (0.1 + 0.2, "0.3")]:
+            self.assertEqual(one(cell, published), ("match", []), (cell, published))
+        for cell, published in [(1.005, "1.01"), (1.005, "1.00"), (2.675, "2.68"), (2.6749999999999994, "2.68"), (123456789.005, "123456789.01"), (0.30000000000000004 / 2, "0.2")]:
+            self.assertEqual(one(cell, published), ("match", ["TIE"]), (cell, published))
+        self.assertEqual(one(0.1 + 0.2, "0.30000000000000000"), ("cannot check", ["TOO_PRECISE"]))
+        self.assertEqual(one(1e16, "10000000000000001"), ("cannot check", ["TOO_PRECISE"]))
+
+    def test_error_follows_the_cells(self):
+        book = {"S": {(1, 1): ("number", 1000000000.1), (1, 2): ("number", 1000000000.2), (1, 3): ("number", 1000000000.3)}}
+        ask = lambda published: check(book, Claim(published=published, cells="A1:C1", operation="sd")).status
+        self.assertEqual([ask(p) for p in ("0.10", "0.11", "0.10000000")], ["match", "no match", "cannot check"])
+
     def test_hints(self):
         self.assertIn("OTHER_OP", run("8.82", "B1:D1", "sd")[1])
         self.assertIn("TIMES_100", run("10.5", "B2")[1])

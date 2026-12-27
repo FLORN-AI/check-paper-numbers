@@ -98,7 +98,24 @@ const CPN = (() => {
     return op === 'ratio' ? a / b : op === 'percent' ? 100 * a / b : 100 * (a - b) / b;
   }
 
-  const agrees = (c, p, d) => Math.abs(c - p) <= 0.5 * 10 ** -d + 1e-12 * Math.max(Math.abs(c), Math.abs(p));
+  // Scale of the floating-point error in calculate(). It depends on the cells, not on the result.
+  function roundingNoise(op, x, y) {
+    const n = x.length, abs = v => fsum(v.map(Math.abs)), top = () => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    let size = abs(x);
+    if (TWO.includes(op)) { const a = fsum(x), b = fsum(y), other = abs(y); size = (size + other + Math.abs(a / b) * other) / Math.abs(b) * (op === 'ratio' ? 1 : 100); }
+    else if (op === 'sd' || op === 'sem') size = top() / (op === 'sem' ? Math.sqrt(n) : 1);
+    else if (op === 'mean') size /= n;
+    else if (op !== 'sum') size = op === 'count' ? n : top();
+    return size * Number.EPSILON;
+  }
+  // The printed digits alone set the precision; arithmetic error only serves to recognise a result that falls halfway.
+  function compare(c, p, d, noise, exact = false) {
+    const unit = 10 ** -d, beyond = Math.abs(c - p) - unit / 2;
+    if (16 * noise <= 0.01 * unit) return Math.abs(beyond) <= Math.max(16 * noise, 1e-9 * unit) ? 'tie' : beyond < 0 ? 'yes' : 'no';
+    if (Math.abs(beyond) <= (exact ? 1 : 4) * noise) return 'unknown';
+    return beyond < 0 ? 'yes' : 'no';
+  }
+  const agrees = (...a) => ['yes', 'tie'].includes(compare(...a));
 
   function roundLike(v, d) { const s = roundRaw(v, d); return /[1-9]/.test(s) ? s : s.replace('-', ''); }
   function roundRaw(v, d) {
@@ -116,7 +133,7 @@ const CPN = (() => {
   }
 
   function check(book, claim, decimal = '.') {
-    let computed, published, decimals, x, ignored, op, scale;
+    let computed, noise, answer, published, decimals, x, ignored, op, scale;
     try {
       op = (claim.operation || 'value').trim().toLowerCase().replace(/[ -]/g, '_');
       if (!ONE.includes(op) && !TWO.includes(op)) throw new Cannot('BAD_OP', { op });
@@ -132,24 +149,27 @@ const CPN = (() => {
       }
       if (op === 'value' && x.length !== 1) throw new Cannot('ONE_CELL', { n: x.length, cells: String(claim.cells).trim() });
       computed = calculate(op, x, y) * scale;
+      noise = roundingNoise(op, x, y) * Math.abs(scale);
+      answer = compare(computed, published, decimals, noise, ['value', 'min', 'max', 'count'].includes(op) && scale === 1);
+      if (answer === 'unknown') throw new Cannot('TOO_PRECISE');
     } catch (e) {
       if (!(e instanceof Cannot)) throw e;
       return { claim, status: CANNOT, computed: null, rounded: '', n: 0, notes: [[e.code, e.params]] };
     }
-    const notes = [], unit = 10 ** -decimals, gap = Math.abs(computed - published), ok = agrees(computed, published, decimals);
+    const notes = [], unit = 10 ** -decimals, gap = Math.abs(computed - published), ok = answer !== 'no';
     if (ok) {
-      if (Math.abs(gap - unit / 2) <= 1e-12 * Math.max(Math.abs(computed), Math.abs(published)) + 1e-9 * unit) notes.push(['TIE', {}]);
+      if (answer === 'tie') notes.push(['TIE', {}]);
     } else {
       const steps = computed / unit, cut = Math.trunc(steps + (steps < 0 || Object.is(steps, -0) ? -1e-9 : 1e-9)) * unit;
-      if (Math.abs(cut - published) <= 1e-6 * unit + 1e-12 * Math.abs(published)) notes.push(['TRUNCATED', {}]);
-      else if (gap <= unit * (1 + 1e-9)) notes.push(['LAST_DIGIT', {}]);
+      if (Math.abs(cut - published) <= 0.01 * unit) notes.push(['TRUNCATED', {}]);
+      else if (gap <= unit + Math.min(16 * noise, 0.01 * unit) + 1e-9 * unit) notes.push(['LAST_DIGIT', {}]);
       if (computed !== 0 && published !== 0) {
-        if (agrees(computed * 100, published, decimals)) notes.push(['TIMES_100', {}]);
-        if (agrees(computed / 100, published, decimals)) notes.push(['DIV_100', {}]);
-        if (agrees(-computed, published, decimals)) notes.push(['SIGN', {}]);
+        if (agrees(computed * 100, published, decimals, noise * 100)) notes.push(['TIMES_100', {}]);
+        if (agrees(computed / 100, published, decimals, noise / 100)) notes.push(['DIV_100', {}]);
+        if (agrees(-computed, published, decimals, noise)) notes.push(['SIGN', {}]);
       }
       if (ONE.includes(op) && x.length > 1) for (const o of ['mean', 'median', 'sd', 'sem', 'sum'])
-        if (o !== op && agrees(calculate(o, x) * scale, published, decimals)) notes.push(['OTHER_OP', { op: o }]);
+        if (o !== op && agrees(calculate(o, x) * scale, published, decimals, roundingNoise(o, x) * Math.abs(scale))) notes.push(['OTHER_OP', { op: o }]);
     }
     for (const [k, c] of [['text', 'TEXT_IGNORED'], ['numtext', 'NUMTEXT'], ['blank', 'BLANKS']]) if (ignored[k]) notes.push([c, { n: ignored[k] }]);
     return { claim, status: ok ? MATCH : NO_MATCH, computed, rounded: roundLike(computed, decimals), n: x.length, notes };

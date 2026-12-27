@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n61UmjJZM6R4iBQXa5Te15z6daidD3Co5zOY4XguSek='; style-src 'sha256-QkR0pohHpEEADch9WuPErWpcIsVDVBp4xynAqohC34w='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DISFl0WzIsGDfllvpT9Xt3gkbvgq4gKpsFaPCTgkvqY='; style-src 'sha256-QkR0pohHpEEADch9WuPErWpcIsVDVBp4xynAqohC34w='; base-uri 'none'; form-action 'none'">
 <title>Vérifier les chiffres d’un article avec Excel | FLORN AI</title>
 <meta name="description" content="Recalculez les chiffres d’un article à partir de son fichier Excel ou CSV. Gratuit, sans compte, et le fichier reste dans votre navigateur.">
 <base target="_blank">
@@ -63,7 +63,7 @@ details{margin:.6rem 0}summary{cursor:pointer;font-weight:600;padding:.4rem 0}.t
 <p class="hint">Données de l’exemple : Broz et al., <a href="https://doi.org/10.1038/s41467-024-46504-4">Nature Communications, 2024</a>, CC BY 4.0. La troisième ligne est une erreur que nous avons ajoutée.</p></section>
 </main>
 <footer><div class="wrap">FLORN AI · H INNOV LLC · <a href="mailto:contact@florn.ai">contact@florn.ai</a> · Code sous licence MIT</div></footer>
-<script type="application/json" id="strings">{"point": ",", "group": " ", "fill": "Indiquez un chiffre publié et ses cellules.", "recomputed": "Recalculé : {value} (sans arrondi {full}, nombres utilisés : {n})", "total": "Concordent : {ok} · Ne concordent pas : {bad} · Non vérifiables : {wait}", "status": {"ok": "Concorde", "bad": "Ne concorde pas", "wait": "Non vérifiable"}, "published": "Chiffre publié", "cells": "Cellules, par exemple C4:G4", "cells2": "Cellules de la partie", "of": "Cellules du total ou de la référence", "operation": "Calcul", "remove": "Retirer", "more": "Libellé et échelle", "label": "Libellé", "scale": "Multiplier le résultat", "cut": "Aperçu des {rows} premières lignes et {cols} premières colonnes. Le fichier va jusqu’à la ligne {maxR} et la colonne {last}. Tapez une référence pour utiliser le reste.", "found": "Nombres relevés : {n}", "filename": "verification-chiffres-article.csv", "columns": ["Libellé", "Publié", "Feuille", "Cellules", "Calcul", "Seconde plage", "Résultat", "Recalculé", "Sans arrondi", "Nombres utilisés", "Remarques"], "ops": {"value": "Valeur d’une cellule", "mean": "Moyenne", "sum": "Somme", "median": "Médiane", "sd": "Écart-type (échantillon)", "sem": "Erreur type de la moyenne", "min": "Minimum", "max": "Maximum", "count": "Nombre de valeurs", "percent": "Pourcentage : partie ÷ total", "percent_change": "Variation en %", "ratio": "Rapport"}, "files": {"BAD_XLSX": "Ce fichier n’est pas lisible comme classeur Excel.", "NO_SHEETS": "Aucune feuille de calcul dans ce fichier.", "TOO_BIG": "Ce fichier est trop volumineux pour la version navigateur.", "OLD_XLS": "Ancien format .xls ou fichier protégé par mot de passe. Enregistrez-le en .xlsx, sans mot de passe.", "OLD_BROWSER": "Ce navigateur est trop ancien pour ouvrir les fichiers .xlsx. Les fichiers CSV fonctionnent."}, "notes": {"NOT_A_NUMBER": "« {text} » ne suit pas l’écriture des nombres choisie plus haut.", "INEQUALITY": "« {text} » est une borne ou une approximation, pas un nombre exact.", "SHEET_NEEDED": "Choisissez une feuille.", "NO_SHEET": "Aucune feuille ne s’appelle « {sheet} ».", "BAD_CELLS": "La référence « {cells} » n’est pas lisible. Écrivez-la comme C4:G4.", "BAD_OP": "Calcul inconnu.", "BAD_NUMBER_FIELD": "« {text} » n’est pas valable ici.", "NEED_OF": "Ce calcul demande une seconde plage.", "NO_NUMBERS": "Il n’y a aucun nombre dans {cells}.", "ERROR_CELL": "{ref} contient une erreur ({text}).", "UNCACHED": "{ref} contient une formule jamais calculée. Ouvrez le fichier dans Excel, enregistrez-le et recommencez.", "ONE_CELL": "{cells} contient {n} nombres. Donnez une seule cellule, ou choisissez moyenne, somme ou un autre calcul.", "TWO_VALUES": "Il faut au moins deux nombres.", "ZERO_BASE": "La valeur de référence est nulle.", "TOO_LARGE": "La plage {cells} est trop grande.", "TIE": "Le résultat tombe exactement au milieu : les deux arrondis sont acceptés.", "TRUNCATED": "Le chiffre publié semble tronqué au lieu d’être arrondi.", "LAST_DIGIT": "L’écart ne dépasse pas une unité du dernier chiffre imprimé.", "TIMES_100": "Il concorde après multiplication par 100. Les cellules contiennent peut-être une fraction : voir « Libellé et échelle ».", "DIV_100": "Il concorde après division par 100 : voir « Libellé et échelle ».", "SIGN": "Il concorde avec le signe opposé.", "OTHER_OP": "Un autre calcul sur les mêmes cellules donne ce chiffre : {name}.", "TEXT_IGNORED": "Cellules de texte ignorées : {n}.", "NUMTEXT": "Nombres enregistrés comme texte et ignorés, comme dans Excel : {n}.", "BLANKS": "Cellules vides dans la plage : {n}."}, "example": {"name": "Exemple : figure 3a, Broz et al., Nature Communications, 2024", "cells": [[4, 2, "Ccne1+"], [4, 3, 49812.8], [4, 4, 50073.6], [4, 5, 25579.2], [4, 6, 49572], [4, 7, 50096], [5, 2, "Vgll3+"], [5, 3, 149760], [5, 4, 99622.4], [5, 5, 30456], [5, 6, 36294], [5, 7, 24840]], "claims": [{"published": "45 027", "cells": "C4:G4", "label": "Ccne1+, imprimé dans l’article"}, {"published": "68 194", "cells": "C5:G5", "label": "Vgll3+, imprimé dans l’article"}, {"published": "45 026", "cells": "C4:G4", "label": "Faute de frappe ajoutée pour l’exemple"}]}}</script>
+<script type="application/json" id="strings">{"point": ",", "group": " ", "fill": "Indiquez un chiffre publié et ses cellules.", "recomputed": "Recalculé : {value} (sans arrondi {full}, nombres utilisés : {n})", "total": "Concordent : {ok} · Ne concordent pas : {bad} · Non vérifiables : {wait}", "status": {"ok": "Concorde", "bad": "Ne concorde pas", "wait": "Non vérifiable"}, "published": "Chiffre publié", "cells": "Cellules, par exemple C4:G4", "cells2": "Cellules de la partie", "of": "Cellules du total ou de la référence", "operation": "Calcul", "remove": "Retirer", "more": "Libellé et échelle", "label": "Libellé", "scale": "Multiplier le résultat", "cut": "Aperçu des {rows} premières lignes et {cols} premières colonnes. Le fichier va jusqu’à la ligne {maxR} et la colonne {last}. Tapez une référence pour utiliser le reste.", "found": "Nombres relevés : {n}", "filename": "verification-chiffres-article.csv", "columns": ["Libellé", "Publié", "Feuille", "Cellules", "Calcul", "Seconde plage", "Résultat", "Recalculé", "Sans arrondi", "Nombres utilisés", "Remarques"], "ops": {"value": "Valeur d’une cellule", "mean": "Moyenne", "sum": "Somme", "median": "Médiane", "sd": "Écart-type (échantillon)", "sem": "Erreur type de la moyenne", "min": "Minimum", "max": "Maximum", "count": "Nombre de valeurs", "percent": "Pourcentage : partie ÷ total", "percent_change": "Variation en %", "ratio": "Rapport"}, "files": {"BAD_XLSX": "Ce fichier n’est pas lisible comme classeur Excel.", "NO_SHEETS": "Aucune feuille de calcul dans ce fichier.", "TOO_BIG": "Ce fichier est trop volumineux pour la version navigateur.", "OLD_XLS": "Ancien format .xls ou fichier protégé par mot de passe. Enregistrez-le en .xlsx, sans mot de passe.", "OLD_BROWSER": "Ce navigateur est trop ancien pour ouvrir les fichiers .xlsx. Les fichiers CSV fonctionnent."}, "notes": {"NOT_A_NUMBER": "« {text} » ne suit pas l’écriture des nombres choisie plus haut.", "INEQUALITY": "« {text} » est une borne ou une approximation, pas un nombre exact.", "SHEET_NEEDED": "Choisissez une feuille.", "NO_SHEET": "Aucune feuille ne s’appelle « {sheet} ».", "BAD_CELLS": "La référence « {cells} » n’est pas lisible. Écrivez-la comme C4:G4.", "BAD_OP": "Calcul inconnu.", "BAD_NUMBER_FIELD": "« {text} » n’est pas valable ici.", "NEED_OF": "Ce calcul demande une seconde plage.", "NO_NUMBERS": "Il n’y a aucun nombre dans {cells}.", "ERROR_CELL": "{ref} contient une erreur ({text}).", "UNCACHED": "{ref} contient une formule jamais calculée. Ouvrez le fichier dans Excel, enregistrez-le et recommencez.", "ONE_CELL": "{cells} contient {n} nombres. Donnez une seule cellule, ou choisissez moyenne, somme ou un autre calcul.", "TWO_VALUES": "Il faut au moins deux nombres.", "ZERO_BASE": "La valeur de référence est nulle.", "TOO_PRECISE": "Trop de chiffres imprimés : le calcul d’un tableur ne permet pas de trancher le dernier.", "TOO_LARGE": "La plage {cells} est trop grande.", "TIE": "Le résultat tombe exactement au milieu : les deux arrondis sont acceptés.", "TRUNCATED": "Le chiffre publié semble tronqué au lieu d’être arrondi.", "LAST_DIGIT": "L’écart ne dépasse pas une unité du dernier chiffre imprimé.", "TIMES_100": "Il concorde après multiplication par 100. Les cellules contiennent peut-être une fraction : voir « Libellé et échelle ».", "DIV_100": "Il concorde après division par 100 : voir « Libellé et échelle ».", "SIGN": "Il concorde avec le signe opposé.", "OTHER_OP": "Un autre calcul sur les mêmes cellules donne ce chiffre : {name}.", "TEXT_IGNORED": "Cellules de texte ignorées : {n}.", "NUMTEXT": "Nombres enregistrés comme texte et ignorés, comme dans Excel : {n}.", "BLANKS": "Cellules vides dans la plage : {n}."}, "example": {"name": "Exemple : figure 3a, Broz et al., Nature Communications, 2024", "cells": [[4, 2, "Ccne1+"], [4, 3, 49812.8], [4, 4, 50073.6], [4, 5, 25579.2], [4, 6, 49572], [4, 7, 50096], [5, 2, "Vgll3+"], [5, 3, 149760], [5, 4, 99622.4], [5, 5, 30456], [5, 6, 36294], [5, 7, 24840]], "claims": [{"published": "45 027", "cells": "C4:G4", "label": "Ccne1+, imprimé dans l’article"}, {"published": "68 194", "cells": "C5:G5", "label": "Vgll3+, imprimé dans l’article"}, {"published": "45 026", "cells": "C4:G4", "label": "Faute de frappe ajoutée pour l’exemple"}]}}</script>
 <script>/* check-paper-numbers, browser version. MIT License, H INNOV LLC (FLORN AI). Same rules as the Python package. */
 const CPN = (() => {
   'use strict';
@@ -164,7 +164,24 @@ const CPN = (() => {
     return op === 'ratio' ? a / b : op === 'percent' ? 100 * a / b : 100 * (a - b) / b;
   }
 
-  const agrees = (c, p, d) => Math.abs(c - p) <= 0.5 * 10 ** -d + 1e-12 * Math.max(Math.abs(c), Math.abs(p));
+  // Scale of the floating-point error in calculate(). It depends on the cells, not on the result.
+  function roundingNoise(op, x, y) {
+    const n = x.length, abs = v => fsum(v.map(Math.abs)), top = () => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    let size = abs(x);
+    if (TWO.includes(op)) { const a = fsum(x), b = fsum(y), other = abs(y); size = (size + other + Math.abs(a / b) * other) / Math.abs(b) * (op === 'ratio' ? 1 : 100); }
+    else if (op === 'sd' || op === 'sem') size = top() / (op === 'sem' ? Math.sqrt(n) : 1);
+    else if (op === 'mean') size /= n;
+    else if (op !== 'sum') size = op === 'count' ? n : top();
+    return size * Number.EPSILON;
+  }
+  // The printed digits alone set the precision; arithmetic error only serves to recognise a result that falls halfway.
+  function compare(c, p, d, noise, exact = false) {
+    const unit = 10 ** -d, beyond = Math.abs(c - p) - unit / 2;
+    if (16 * noise <= 0.01 * unit) return Math.abs(beyond) <= Math.max(16 * noise, 1e-9 * unit) ? 'tie' : beyond < 0 ? 'yes' : 'no';
+    if (Math.abs(beyond) <= (exact ? 1 : 4) * noise) return 'unknown';
+    return beyond < 0 ? 'yes' : 'no';
+  }
+  const agrees = (...a) => ['yes', 'tie'].includes(compare(...a));
 
   function roundLike(v, d) { const s = roundRaw(v, d); return /[1-9]/.test(s) ? s : s.replace('-', ''); }
   function roundRaw(v, d) {
@@ -182,7 +199,7 @@ const CPN = (() => {
   }
 
   function check(book, claim, decimal = '.') {
-    let computed, published, decimals, x, ignored, op, scale;
+    let computed, noise, answer, published, decimals, x, ignored, op, scale;
     try {
       op = (claim.operation || 'value').trim().toLowerCase().replace(/[ -]/g, '_');
       if (!ONE.includes(op) && !TWO.includes(op)) throw new Cannot('BAD_OP', { op });
@@ -198,24 +215,27 @@ const CPN = (() => {
       }
       if (op === 'value' && x.length !== 1) throw new Cannot('ONE_CELL', { n: x.length, cells: String(claim.cells).trim() });
       computed = calculate(op, x, y) * scale;
+      noise = roundingNoise(op, x, y) * Math.abs(scale);
+      answer = compare(computed, published, decimals, noise, ['value', 'min', 'max', 'count'].includes(op) && scale === 1);
+      if (answer === 'unknown') throw new Cannot('TOO_PRECISE');
     } catch (e) {
       if (!(e instanceof Cannot)) throw e;
       return { claim, status: CANNOT, computed: null, rounded: '', n: 0, notes: [[e.code, e.params]] };
     }
-    const notes = [], unit = 10 ** -decimals, gap = Math.abs(computed - published), ok = agrees(computed, published, decimals);
+    const notes = [], unit = 10 ** -decimals, gap = Math.abs(computed - published), ok = answer !== 'no';
     if (ok) {
-      if (Math.abs(gap - unit / 2) <= 1e-12 * Math.max(Math.abs(computed), Math.abs(published)) + 1e-9 * unit) notes.push(['TIE', {}]);
+      if (answer === 'tie') notes.push(['TIE', {}]);
     } else {
       const steps = computed / unit, cut = Math.trunc(steps + (steps < 0 || Object.is(steps, -0) ? -1e-9 : 1e-9)) * unit;
-      if (Math.abs(cut - published) <= 1e-6 * unit + 1e-12 * Math.abs(published)) notes.push(['TRUNCATED', {}]);
-      else if (gap <= unit * (1 + 1e-9)) notes.push(['LAST_DIGIT', {}]);
+      if (Math.abs(cut - published) <= 0.01 * unit) notes.push(['TRUNCATED', {}]);
+      else if (gap <= unit + Math.min(16 * noise, 0.01 * unit) + 1e-9 * unit) notes.push(['LAST_DIGIT', {}]);
       if (computed !== 0 && published !== 0) {
-        if (agrees(computed * 100, published, decimals)) notes.push(['TIMES_100', {}]);
-        if (agrees(computed / 100, published, decimals)) notes.push(['DIV_100', {}]);
-        if (agrees(-computed, published, decimals)) notes.push(['SIGN', {}]);
+        if (agrees(computed * 100, published, decimals, noise * 100)) notes.push(['TIMES_100', {}]);
+        if (agrees(computed / 100, published, decimals, noise / 100)) notes.push(['DIV_100', {}]);
+        if (agrees(-computed, published, decimals, noise)) notes.push(['SIGN', {}]);
       }
       if (ONE.includes(op) && x.length > 1) for (const o of ['mean', 'median', 'sd', 'sem', 'sum'])
-        if (o !== op && agrees(calculate(o, x) * scale, published, decimals)) notes.push(['OTHER_OP', { op: o }]);
+        if (o !== op && agrees(calculate(o, x) * scale, published, decimals, roundingNoise(o, x) * Math.abs(scale))) notes.push(['OTHER_OP', { op: o }]);
     }
     for (const [k, c] of [['text', 'TEXT_IGNORED'], ['numtext', 'NUMTEXT'], ['blank', 'BLANKS']]) if (ignored[k]) notes.push([c, { n: ignored[k] }]);
     return { claim, status: ok ? MATCH : NO_MATCH, computed, rounded: roundLike(computed, decimals), n: x.length, notes };
@@ -409,7 +429,7 @@ const CPN = (() => {
     else {
       const kind = { [CPN.MATCH]: 'ok', [CPN.NO_MATCH]: 'bad', [CPN.CANNOT]: 'wait' }[r.status];
       box.classList.add(kind); box.append(el('b', { textContent: T.status[kind] }));
-      if (r.computed !== null) box.append(fill(T.recomputed, { value: show(r.rounded), full: show(String(+r.computed.toPrecision(12))), n: r.n }), Object.keys(book).length > 1 ? ` · ${claimOf(c).sheet}` : '');
+      if (r.computed !== null) box.append(fill(T.recomputed, { value: show(r.rounded), full: show(String(+r.computed.toPrecision(15))), n: r.n }), Object.keys(book).length > 1 ? ` · ${claimOf(c).sheet}` : '');
       for (const [code, p] of r.notes) box.append(el('small', { textContent: fill(T.notes[code], p) }));
     }
     summary();
@@ -457,7 +477,7 @@ const CPN = (() => {
     for (let r = 1; r <= R; r++) {
       const tr = el('tr', {}, el('th', { textContent: r, scope: 'row' }));
       for (let c = 1; c <= C; c++) {
-        const v = table.get(CPN.key(r, c)), td = el('td', { textContent: v ? v[0] === 'number' ? String(+v[1].toPrecision(12)).replace('.', T.point) : v[0] === 'uncached' ? '?' : v[1] : '', className: v && v[0] === 'number' ? 'n' : '' });
+        const v = table.get(CPN.key(r, c)), td = el('td', { textContent: v ? v[0] === 'number' ? String(+v[1].toPrecision(15)).replace('.', T.point) : v[0] === 'uncached' ? '?' : v[1] : '', className: v && v[0] === 'number' ? 'n' : '' });
         td.dataset.r = r; td.dataset.c = c; tr.append(td);
       }
       body.append(tr);

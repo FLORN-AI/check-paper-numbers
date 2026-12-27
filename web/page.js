@@ -20,7 +20,7 @@
     else {
       const kind = { [CPN.MATCH]: 'ok', [CPN.NO_MATCH]: 'bad', [CPN.CANNOT]: 'wait' }[r.status];
       box.classList.add(kind); box.append(el('b', { textContent: T.status[kind] }));
-      if (r.computed !== null) box.append(fill(T.recomputed, { value: show(r.rounded), full: show(String(+r.computed.toPrecision(12))), n: r.n }), Object.keys(book).length > 1 ? ` · ${claimOf(c).sheet}` : '');
+      if (r.computed !== null) box.append(fill(T.recomputed, { value: show(r.rounded), full: show(String(+r.computed.toPrecision(15))), n: r.n }), Object.keys(book).length > 1 ? ` · ${claimOf(c).sheet}` : '');
       for (const [code, p] of r.notes) box.append(el('small', { textContent: fill(T.notes[code], p) }));
     }
     summary();
@@ -68,7 +68,7 @@
     for (let r = 1; r <= R; r++) {
       const tr = el('tr', {}, el('th', { textContent: r, scope: 'row' }));
       for (let c = 1; c <= C; c++) {
-        const v = table.get(CPN.key(r, c)), td = el('td', { textContent: v ? v[0] === 'number' ? String(+v[1].toPrecision(12)).replace('.', T.point) : v[0] === 'uncached' ? '?' : v[1] : '', className: v && v[0] === 'number' ? 'n' : '' });
+        const v = table.get(CPN.key(r, c)), td = el('td', { textContent: v ? v[0] === 'number' ? String(+v[1].toPrecision(15)).replace('.', T.point) : v[0] === 'uncached' ? '?' : v[1] : '', className: v && v[0] === 'number' ? 'n' : '' });
         td.dataset.r = r; td.dataset.c = c; tr.append(td);
       }
       body.append(tr);

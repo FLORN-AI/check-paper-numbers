@@ -60,7 +60,7 @@ For papers or files that use a decimal comma, add `--decimal ,` (paper) or `--da
 
 - **Rounding.** The printed decimals set the precision: 45,026.72 matches 45,027, not 45,026. When a result falls exactly halfway, both roundings are accepted and the output says so.
 - **Hints.** On a mismatch, it reports what the numbers suggest: a truncated value, a fraction instead of a percentage, a changed sign, or a standard error printed as a standard deviation.
-- **Cannot check.** It says why: an Excel error, a formula never calculated, text in place of numbers, a missing sheet.
+- **Cannot check.** It says why: an Excel error, a formula never calculated, text in place of numbers, a missing sheet, or more printed digits than spreadsheet arithmetic can settle.
 - **Exit codes.** `0` everything matches, `1` at least one mismatch, `3` no mismatch but something could not be checked, `2` usage error.
 
 ## What it does not do

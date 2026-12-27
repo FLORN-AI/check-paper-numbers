@@ -35,6 +35,7 @@ MESSAGES = {
     "ONE_CELL": "{n} numbers in {cells}: give a single cell, or choose mean, sum or another operation",
     "TWO_VALUES": "at least two numbers are needed",
     "ZERO_BASE": "the reference value is zero",
+    "TOO_PRECISE": "too many printed digits: spreadsheet arithmetic cannot settle the last one",
     "TOO_LARGE": "the range {cells} is too large",
     "TIE": "the result falls exactly halfway: both roundings are accepted",
     "TRUNCATED": "the published number looks truncated instead of rounded",
@@ -244,9 +245,38 @@ def calculate(op: str, x: List[float], y: Optional[List[float]] = None) -> float
     return 100 * (a - b) / b
 
 
-def agrees(computed: float, published: float, decimals: int) -> bool:
-    slack = 1e-12 * max(abs(computed), abs(published))
-    return abs(computed - published) <= 0.5 * 10.0 ** -decimals + slack
+def rounding_noise(op: str, x: List[float], y: Optional[List[float]] = None) -> float:
+    """Scale of the floating-point error in calculate(). It depends on the cells, not on the result."""
+    n, size = len(x), math.fsum(map(abs, x))
+    if op in TWO_RANGES:
+        a, b, other = math.fsum(x), math.fsum(y), math.fsum(map(abs, y))
+        size = (size + other + abs(a / b) * other) / abs(b) * (1 if op == "ratio" else 100)
+    elif op in ("sd", "sem"):
+        size = max(map(abs, x)) / (math.sqrt(n) if op == "sem" else 1)
+    elif op == "mean":
+        size /= n
+    elif op != "sum":
+        size = n if op == "count" else max(map(abs, x))
+    return size * 2.0 ** -52
+
+
+def compare(computed: float, published: float, decimals: int, noise: float, exact: bool = False) -> str:
+    """"yes", "tie", "no", or "unknown" when arithmetic error could change the answer.
+
+    The printed digits alone set the precision. Arithmetic error only serves to recognise a
+    result that falls halfway, and only while it stays below 1% of the last printed digit.
+    """
+    unit = 10.0 ** -decimals
+    beyond = abs(computed - published) - unit / 2
+    if 16 * noise <= 0.01 * unit:
+        return "tie" if abs(beyond) <= max(16 * noise, 1e-9 * unit) else "yes" if beyond < 0 else "no"
+    if abs(beyond) <= (1 if exact else 4) * noise:
+        return "unknown"
+    return "yes" if beyond < 0 else "no"
+
+
+def agrees(*args) -> bool:
+    return compare(*args) in ("yes", "tie")
 
 
 def round_like(value: float, decimals: int) -> str:
@@ -294,33 +324,37 @@ def check(workbook, claim: Claim, decimal: str = ".") -> Result:
         if op == "value" and len(x) != 1:
             raise CannotCheck("ONE_CELL", n=len(x), cells=str(claim.cells).strip())
         computed = calculate(op, x, y) * scale
+        noise = rounding_noise(op, x, y) * abs(scale)
+        answer = compare(computed, published, decimals, noise, op in ("value", "min", "max", "count") and scale == 1)
+        if answer == "unknown":
+            raise CannotCheck("TOO_PRECISE")
     except CannotCheck as stop:
         return Result(claim, CANNOT_CHECK, notes=[(stop.code, stop.params)])
 
     notes: List[Tuple[str, dict]] = []
     unit = 10.0 ** -decimals
     gap = abs(computed - published)
-    ok = agrees(computed, published, decimals)
+    ok = answer in ("yes", "tie")
     if ok:
-        if abs(gap - unit / 2) <= 1e-12 * max(abs(computed), abs(published)) + 1e-9 * unit:
+        if answer == "tie":
             notes.append(("TIE", {}))
     else:
         steps = computed / unit
         cut = math.trunc(steps + math.copysign(1e-9, steps)) * unit
-        if abs(cut - published) <= 1e-6 * unit + 1e-12 * abs(published):
+        if abs(cut - published) <= 0.01 * unit:
             notes.append(("TRUNCATED", {}))
-        elif gap <= unit * (1 + 1e-9):
+        elif gap <= unit + min(16 * noise, 0.01 * unit) + 1e-9 * unit:
             notes.append(("LAST_DIGIT", {}))
         if computed != 0 and published != 0:
-            if agrees(computed * 100, published, decimals):
+            if agrees(computed * 100, published, decimals, noise * 100):
                 notes.append(("TIMES_100", {}))
-            if agrees(computed / 100, published, decimals):
+            if agrees(computed / 100, published, decimals, noise / 100):
                 notes.append(("DIV_100", {}))
-            if agrees(-computed, published, decimals):
+            if agrees(-computed, published, decimals, noise):
                 notes.append(("SIGN", {}))
         if op in ONE_RANGE:
             for other in ("mean", "median", "sd", "sem", "sum"):
-                if other != op and len(x) > 1 and agrees(calculate(other, x) * scale, published, decimals):
+                if other != op and len(x) > 1 and agrees(calculate(other, x) * scale, published, decimals, rounding_noise(other, x) * abs(scale)):
                     notes.append(("OTHER_OP", {"op": other}))
     for key, code in (("text", "TEXT_IGNORED"), ("numtext", "NUMTEXT"), ("blank", "BLANKS")):
         if ignored[key]:
