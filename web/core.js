@@ -192,8 +192,14 @@ const CPN = (() => {
   }
 
   function extractNumbers(passage, decimal = '.') {
-    const text = String(passage).replace(/\s+/g, ' ').trim(), g = `[${decimal === '.' ? ',' : '.'}\u00a0\u2009\u202f ]`;
-    const re = new RegExp(`(?<![\\p{L}\\p{N}_.,/])(?:[<>\u2264\u2265~\u2248]\\s?)?[-+\u2212]?(?:\\d{1,3}(?:${g}\\d{3})+(?!\\d)|\\d+)(?:${esc(decimal)}\\d+)?\\s?%?(?![\\p{L}\\p{N}_/]|[.,]\\d)`, 'gu');
+    const text = String(passage).replace(/\s+/g, ' ').trim();
+    const group = decimal === '.' ? '[, ]' : '[. ]', point = esc(decimal);
+    // A bound may touch its label (p<...). Require a caret or sign after ×10 to avoid reading ×100 as ×10^0.
+    const start = String.raw`(?:(?:[<>]=?|[≤≥~≈]) ?|(?<![\p{L}\p{N}_.,/]))`;
+    const whole = String.raw`(?:\d{1,3}(?:${group}\d{3})+(?!\d)|\d+)`;
+    const mantissa = String.raw`[-+−–]?(?:${whole}(?:${point}\d+)?|${point}\d+)`;
+    const exponent = String.raw`(?: ?(?:[eE]|[×x*·] ?10(?: ?\^|(?= ?[-+−–]))) ?[-+−–]?\d+)?`;
+    const re = new RegExp(String.raw`${start}${mantissa}${exponent}(?: ?%)?(?![\p{L}\p{N}_/]|[.,]\d)`, 'gu');
     const out = [];
     for (const m of text.matchAll(re)) {
       let b = text.slice(Math.max(0, m.index - 40), m.index);

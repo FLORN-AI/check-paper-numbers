@@ -1,4 +1,4 @@
-import contextlib, io, json, tempfile, unittest, zipfile
+import contextlib, csv, io, json, tempfile, unittest, zipfile
 from pathlib import Path
 
 from check_paper_numbers import CannotCheck, Claim, UnreadableFile, check, extract_numbers, load, parse_published, read_csv, read_xlsx
@@ -122,12 +122,32 @@ class Files(unittest.TestCase):
             with self.assertRaises(UnreadableFile):
                 read_xlsx(data)
 
+    def test_scientific_passages(self):
+        for decimal, passage, expected in json.loads(Path(__file__).with_name("passages.json").read_text("utf-8")):
+            with self.subTest(passage=passage):
+                self.assertEqual([n for n, _ in extract_numbers(passage, decimal)], expected)
+        for bound in ("< 1.25e-06", "<1.25e-06", "≤ 1.25 × 10^−6"):
+            [(value, label)] = extract_numbers("p" + bound)
+            self.assertEqual((value, label), (bound, "p"))
+            with self.assertRaises(CannotCheck) as exc:
+                parse_published(value)
+            self.assertEqual(exc.exception.code, "INEQUALITY")
+
     def test_passage(self):
         found = [n for n, _ in extract_numbers("In Figure 3a, 45,027 cells (10.5%) and −2.1 (doi 10.1038/s41467, p < 0.05) in 2024.")]
         self.assertEqual(found, ["45,027", "10.5%", "−2.1", "< 0.05", "2024"])
 
 
 class CommandLine(unittest.TestCase):
+    def test_numbers_in(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "passage.txt"
+            path.write_text("p < 1,25e−06. Seuil 1,25 × 10^−6.", encoding="utf-8")
+            code, out, err = self.call("--numbers-in", path, "--decimal", ",")
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual([r["published"] for r in csv.DictReader(io.StringIO(out))],
+                             ["< 1,25e−06", "1,25 × 10^−6"])
+
     def call(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):

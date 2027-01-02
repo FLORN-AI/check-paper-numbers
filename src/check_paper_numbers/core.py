@@ -408,9 +408,14 @@ def check(workbook, claim: Claim, decimal: str = ".") -> Result:
 def extract_numbers(passage: str, decimal: str = ".") -> List[Tuple[str, str]]:
     """List the numbers in a pasted passage with a few words of context."""
     text = re.sub(r"\s+", " ", str(passage)).strip()
-    group = r"[,\u00a0\u2009\u202f ]" if decimal == "." else r"[.\u00a0\u2009\u202f ]"
-    pattern = re.compile(
-        rf"(?<![\w.,/])(?:[<>≤≥~≈]\s?)?[-+\u2212]?(?:\d{{1,3}}(?:{group}\d{{3}})+(?!\d)|\d+)(?:{re.escape(decimal)}\d+)?\s?%?(?![\w/]|[.,]\d)")
+    group = "[, ]" if decimal == "." else "[. ]"
+    point = re.escape(decimal)
+    # A bound may touch its label (p<...). Require a caret or sign after ×10 to avoid reading ×100 as ×10^0.
+    start = r"(?:(?:[<>]=?|[≤≥~≈]) ?|(?<![\w.,/]))"
+    whole = rf"(?:\d{{1,3}}(?:{group}\d{{3}})+(?!\d)|\d+)"
+    mantissa = rf"[-+−–]?(?:{whole}(?:{point}\d+)?|{point}\d+)"
+    exponent = r"(?: ?(?:[eE]|[×x*·] ?10(?: ?\^|(?= ?[-+−–]))) ?[-+−–]?\d+)?"
+    pattern = re.compile(rf"{start}{mantissa}{exponent}(?: ?%)?(?![\w/]|[.,]\d)")
     out = []
     for m in pattern.finditer(text):
         before = text[max(0, m.start() - 40):m.start()]
